@@ -43,11 +43,11 @@ We investigate message intent and describe temporal, session, sequence, and geog
 
 ## Background and label definitions
 
-The source is [PolyAI's Banking77 dataset](https://huggingface.co/datasets/PolyAI/banking77),
-used here following the [course final-project framework](https://jjacobs.me/dsan6000/final-project/).
-Banking77 is an intent-classification dataset, not a collection of verified fraud
-cases. We distinguish three labels throughout the report:
-
+The source is [PolyAI's Banking77 dataset](https://huggingface.co/datasets/PolyAI/banking77)
+[@casanueva2020efficient], used here following the
+[course final-project framework](https://jjacobs.me/dsan6000/final-project/)
+[@dsan6000final]. Banking77 is an intent-classification dataset, not a collection
+of verified fraud cases. We distinguish three labels throughout the report:
 - **Intent:** the customer request category supplied by Banking77.
 - **Assigned risk and fraud type:** our intent-level taxonomy for organizing review queues.
 - **Simulated fraud:** the message-level `is_fraud` flag assigned by the stream generator.
@@ -125,7 +125,7 @@ paths. Full-stream distributed fraud-model training is not demonstrated.
 ## Cluster configuration
 
 The cluster notebook runs from an EC2 master using a three-worker standalone
-Spark cluster. Its recorded default parallelism is six cores. Configuration sets
+Spark cluster[@zaharia2016spark]. Its recorded default parallelism is six cores. Configuration sets
 48 SQL shuffle partitions, 4 GB executor memory, 2 GB driver memory, and the
 Hadoop AWS package for S3 access.
 
@@ -138,6 +138,8 @@ and rewriting the stream produces 365 files, with an assertion checking that the
 50-million-row count is unchanged. Per-user `lag` windows calculate message gaps;
 session grouping produces message counts, durations, and city counts. Only small
 aggregate tables are collected into pandas for reporting.
+
+{{< include _spark_cluster.qmd >}}
 
 ## Reproducibility
 
@@ -226,11 +228,7 @@ demonstration of model accuracy on unseen wording.
 ## Implications for modeling
 
 The analyses motivate combining text with session size, duration, recent message
-gaps, intent transitions, and location history. They also reveal shortcuts a
-model might exploit. In the saved full-stream persona summary, location-anomaly
-users average about 23 messages while normal users average about 50; background
-volume therefore remains a potential confound. These features require evaluation
-on held-out users or time periods before they can support detection claims.
+gaps, intent transitions, and location history. They also reveal shortcuts a model might exploit. The first full-stream run showed that location-anomaly users averaged about 23 messages while normal users averaged about 50, because one simulator setting had not been updated. We corrected it, so every persona now averages 48 to 55 messages, and regenerated the full stream. These features still require evaluation on held-out users or time periods before they can support detection claims.
 
 # Natural Language Processing {#sec-nlp}
 
@@ -250,11 +248,12 @@ baseline results rather than an isolated comparison of execution engines.
 
 Part A uses
 [`all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
-to represent each message as a normalized 384-dimensional vector. Fifteen cosine
-nearest neighbors characterize semantic overlap, including an analysis excluding
-neighbors with the same intent. UMAP uses cosine distance, fifteen neighbors,
-minimum distance 0.1, and random seed 7 for visualization. These embeddings support
-EDA; they have not been evaluated as features in the planned fraud comparison.
+[@reimers2019sentencebert] to represent each message as a
+normalized 384-dimensional vector. Fifteen cosine nearest neighbors characterize
+semantic overlap, including an analysis excluding neighbors with the same intent.
+UMAP [@mcinnes2018umap] uses cosine distance, fifteen neighbors, minimum distance
+0.1, and random seed 7 for visualization. These embeddings support EDA; they have
+not been evaluated as features in the planned fraud comparison.
 
 ## Intent matching and extensions
 
@@ -391,9 +390,7 @@ On the development stream, the local scikit-learn prototype in @sec-ml raises
 held-out PR-AUC from 0.124 to 0.606 when the arrival-time behavior features
 are added. That comparison uses the user split and the validation F1 cutoff
 described above. It recovers simulated `is_fraud`. It is not a Spark MLlib
-result, and it is not evidence about confirmed bank fraud. The session table
-below still describes the generator: some simulated bursts are shorter,
-denser, or longer than ordinary sessions.
+result, and it is not evidence about confirmed bank fraud. The session table in @sec-results-sessions still describes the generator: some simulated bursts are shorter, denser, or longer than ordinary sessions.
 
 ## Full-stream distributed processing
 
@@ -415,9 +412,9 @@ simulated fraud-message rate is 1.29%.
 Source: `spark/output/timings.csv`, `run_summary.csv`, and `C1_overview.csv`.
 Compaction reduces file count from 18,250 to 365 while preserving row count.
 The recorded counts differ by a factor of about 32, but caching, metadata access,
-and run order are not controlled, so this is not a general speedup benchmark.
+and run order are not controlled, so this is not a general speedup benchmark. This run used the simulator settings from before the corrections described in Section 4.5. The timings measure processing cost and do not depend on those settings, but the counts and summaries in this section will be refreshed on the regenerated stream.
 
-## Full-stream session summaries
+## Full-stream session summaries {#sec-results-sessions}
 
 | Message/session group | Sessions | Median messages | Median duration (minutes) |
 |---|---:|---:|---:|
@@ -430,7 +427,7 @@ and run order are not controlled, so this is not a general speedup benchmark.
 
 Source: `spark/output/C4_session_summary.csv`. These groups describe ordinary
 sessions and flagged bursts, rather than assigning every session from a fraud
-persona to fraud.
+persona to fraud. These figures come from the same earlier cluster run.
 
 ## Scope of performance evidence
 
@@ -471,20 +468,7 @@ validated against review capacity or monetary costs.
 
 ## Future work
 
-Monday's informal presentation can show three completed pieces: the Spark
-intent classifier on the official split, the local scoring of unlabeled
-development-stream messages, and the scikit-learn user-holdout comparison of
-text against text plus behavior. The presentation should keep the 0.986 cutoff
-as the F1 baseline and the 0.866 cutoff as the high-recall alternative. It
-should not describe either number as a Spark fraud result.
-
-Before the December 13 manuscript, the same comparison needs to be run with
-`spark/ml_run.py` and the table above replaced only after that run. The
-script already switches to the EC2 cluster with `ON_CLUSTER=1` once a bucket
-exists. The algorithm does not change when the file gets larger. New cutoffs
-stay on the validation users. Intent confidence still needs to be checked
-against how many messages a review queue can read. None of these steps turns
-taxonomy risk or simulated `is_fraud` into confirmed bank fraud.
+Three steps remain before the final manuscript. First, we will run the text-only and text-plus-behavior fraud comparison in Spark MLlib with spark/ml_run.py on the cluster, reading the regenerated full stream from s3a://dsan6000-banking77-mh/banking77/, and replace the scikit-learn table only after that run. The algorithm does not change with the size of the data, and new cutoffs will still be chosen on the validation users. Second, we will score the full stream's unlabeled messages with the Spark intent classifier and tune its regularization with cross-validation. Third, we will substitute the course's synthetic Banking77 messages once they are released, as new unlabeled traffic for intent matching and as additional wording for the simulator. None of these steps turns taxonomy risk or simulated is_fraud into confirmed bank fraud.
 
 ## Conclusion
 
@@ -498,10 +482,6 @@ Spark result.
 
 # References {.unnumbered #sec-references}
 
-- PolyAI. [Banking77 dataset and dataset card](https://huggingface.co/datasets/PolyAI/banking77).
-- DSAN 6000. [Final Project: Datasets and Timeline](https://jjacobs.me/dsan6000/final-project/).
-- Sentence Transformers. [all-MiniLM-L6-v2 model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2).
-- Project repository. [Scalable Fraud Detection in Banking Chatbot Conversations](https://github.com/MingyangHan-1021/DSAN6000-Project).
+::: {#refs}
+:::
 
-The implementation details and numerical results in this draft come from the
-repository's scripts, executed notebooks, and saved tables identified above.

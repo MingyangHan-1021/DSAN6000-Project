@@ -5,6 +5,22 @@ project:
 manuscript:
   article: index.qmd
   manuscript-url: https://MingyangHan-1021.github.io/DSAN6000-Project/
+  # Notebooks linked from the site, so readers can see the code behind each section
+  notebooks:
+    - notebook: eda/eda_A.ipynb
+      title: "EDA Part A: intent structure and semantic overlap"
+    - notebook: eda/eda_B.ipynb
+      title: "EDA Part B: text features and intent confusion"
+    - notebook: eda/eda_C.ipynb
+      title: "EDA Part C: stream overview and temporal behavior"
+    - notebook: eda/eda_D.ipynb
+      title: "EDA Part D: intent sequences and geography"
+    - notebook: spark/spark_cluster.ipynb
+      title: "Spark cluster run (full stream)"
+    - notebook: spark/intent_classifier.ipynb
+      title: "Spark MLlib intent classifier"
+
+bibliography: references.bib
 
 format:
   html:
@@ -13,7 +29,7 @@ format:
     toc-depth: 3
     number-sections: true
     link-external-newwindow: true
-    notebook-links: false
+    notebook-links: global
   pdf:
     toc: true
     number-sections: true
