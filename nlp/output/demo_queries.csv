@@ -1,0 +1,7 @@
+query,kind,match_1,sim_1,match_2,match_3
+How do I buy Zimbabwe gold in the app?,new currency,exchange_via_app,0.6238569617271423,supported_cards_and_currencies,
+Can I keep Zimbabwe gold in my account?,new currency,exchange_via_app,0.5436103940010071,fiat_currency_support,receiving_money
+Someone used my card in a shop I have never been to,new event,compromised_card,0.7884361147880554,declined_card_payment,lost_or_stolen_card
+I did not ask for the code you just texted me,new event,passcode_forgotten,0.6075321435928345,verify_top_up,
+"I sent money to the wrong person, can you stop it?",new wording,cancel_transfer,0.6938755512237549,transfer_fee_charged,transfer_not_received_by_recipient
+What is the weather in Paris today?,off-topic,card_delivery_estimate,0.2947748303413391,exchange_rate,balance_not_updated_after_bank_transfer

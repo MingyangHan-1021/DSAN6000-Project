@@ -1,0 +1,14 @@
+{
+  "n_queries": 3080,
+  "top1_accuracy": 0.9152597402597402,
+  "top3_accuracy": 0.974025974025974,
+  "supervised_baseline": 0.8906,
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "index_size": 10003,
+  "k_neighbors": 10,
+  "operating_point_95": {
+    "threshold": 0.8300000000000002,
+    "coverage": 0.8344155844155844,
+    "accuracy": 0.9505836575875486
+  }
+}
