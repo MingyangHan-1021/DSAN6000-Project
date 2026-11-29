@@ -1,23 +1,17 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
     <meta charset="utf-8">
-    <meta name="generator" content="quarto-1.11.9">
+    <meta name="generator" content="quarto-1.7.31">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
     <title>Spark Cluster Run: Banking77 Fraud Stream (full profile)</title>
     <style>
-      /* Default styles provided by pandoc.
-      ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-      */
+      code{white-space: pre-wrap;}
       span.smallcaps{font-variant: small-caps;}
-      div.columns{display: flex; gap: 1.5em;}
-      div.column{flex: auto;}
-      @media screen {
-      div.columns{gap: min(4vw, 1.5em);}
-      div.column{overflow-x: auto;}
-      }
+      div.columns{display: flex; gap: min(4vw, 1.5em);}
+      div.column{flex: auto; overflow-x: auto;}
       div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
       ul.task-list{list-style: none;}
       ul.task-list li input[type="checkbox"] {
@@ -112,23 +106,18 @@
       }      
     </style>
 
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script>
     window.document.addEventListener("DOMContentLoaded", function () {
 
       var header = window.document.querySelector("#quarto-embed-header");
-      // Inside the site header, the site navigation offsets the content
-      // and manages headroom
-      const inSiteHeader = header.parentElement.id === "quarto-header";
-      if (!inSiteHeader) {
-        const titleBannerEl = window.document.querySelector("body > #title-block-header");
-        if (titleBannerEl) {
-          titleBannerEl.style.paddingTop = header.clientHeight + "px";
-        }
-        const contentEl = window.document.getElementById('quarto-content');
-        for (const child of contentEl.children) {
-          child.style.paddingTop = header.clientHeight + "px";
-          child.style.marginTop = "1em";
-        }
+      const titleBannerEl = window.document.querySelector("body > #title-block-header");
+      if (titleBannerEl) {
+        titleBannerEl.style.paddingTop = header.clientHeight + "px";
+      }
+      const contentEl = window.document.getElementById('quarto-content');
+      for (const child of contentEl.children) {
+        child.style.paddingTop = header.clientHeight + "px";
+        child.style.marginTop = "1em";
       }
 
       // Use the article root if the `back` call doesn't work. This isn't perfect
@@ -140,21 +129,19 @@
             // if location was not changed in 100 ms, then there is no history back
             if(currentUrl === window.location.href){              
                 // redirect to site root
-                window.location.href = "...html";
+                window.location.href = "../index.html";
             }
         }, 100);
       }
 
-      if (!inSiteHeader) {
-        const headroom = new window.Headroom(header, {
-          tolerance: 5,
-          onPin: function () {
-          },
-          onUnpin: function () {
-          },
-        });
-        headroom.init();
-      }
+      const headroom = new window.Headroom(header, {
+        tolerance: 5,
+        onPin: function () {
+        },
+        onUnpin: function () {
+        },
+      });
+      headroom.init();
     });
     </script>
 
@@ -163,28 +150,27 @@
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e1a5c8363afafaef2c763b6775fbf3ca.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4f411e114d711e524ac8968afe1debc7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-     <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+<link href="../site_libs/bootstrap/bootstrap-36fdccf44042aabdbe491d587356457f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>  
       </head>
 
-  <body class="quarto-notebook quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
-    <nav id="quarto-embed-header" class="headroom fixed-top bg-primary" aria-labelledby="quarto-embed-title">
-
-      <a href="...html" onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link"><i class="bi bi-caret-left"></i> Back to Article</a>
-      <h6 id="quarto-embed-title"><i class="bi bi-journal-code"></i> Spark Cluster Run: Banking77 Fraud Stream (full profile)</h6>
+  <body class="quarto-notebook quarto-light">
+    <div id="quarto-embed-header" class="headroom fixed-top bg-primary">
+      
+      <a onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link" href=""><i class="bi bi-caret-left"></i> Back to Article</a>
+      <h6><i class="bi bi-journal-code"></i> Spark cluster run (full stream)</h6>
 
             <a href="../spark/spark_cluster.ipynb" class="btn btn-primary quarto-download-embed" download="spark_cluster.ipynb">Download Notebook</a>
-          </nav>
+          </div>
 
      <header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
@@ -213,7 +199,7 @@
     </div>  </div>
 </header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
 <div id="quarto-sidebar-toc-left" class="sidebar toc-left">
-  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+  <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
@@ -228,7 +214,7 @@
 </div>
 <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
 </div>
-<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">      
+<main class="content quarto-banner-title-block" id="quarto-document-content">      
 
        <div id="54c14ddf" class="cell markdown">
 <p>This notebook runs on the <strong>master EC2 instance</strong> and uses the 3-worker standalone Spark cluster.</p>
@@ -243,7 +229,7 @@
 <p>Only small aggregated results come back to the driver; the 50M-row stream stays on the cluster.</p>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="8a81eec4" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -268,14 +254,14 @@
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>LOCAL_OUT <span class="op">=</span> Path(<span class="st">"output"</span>)</span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>LOCAL_OUT.mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"master:"</span>, MASTER)</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"raw data:"</span>, RAW)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"raw data:"</span>, RAW)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>master: spark://172.31.46.151:7077
 raw data: s3a://dsan6000-banking77-mh/banking77/simulated</code></pre>
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [2]:</pre></div><div id="870c8a5a" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>prev <span class="op">=</span> SparkSession.getActiveSession()</span>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>prev <span class="op">=</span> SparkSession.getActiveSession()</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> prev <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    prev.stop()</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -303,7 +289,7 @@ raw data: s3a://dsan6000-banking77-mh/banking77/simulated</code></pre>
 <span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> fn()</span>
 <span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    timings[name] <span class="op">=</span> <span class="bu">round</span>(time.time() <span class="op">-</span> start, <span class="dv">1</span>)</span>
 <span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>timings[name]<span class="sc">}</span><span class="ss"> s"</span>)</span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>WARNING: Using incubator modules: jdk.incubator.vector
 :: loading settings :: url = jar:file:/home/ubuntu/venv/lib/python3.14/site-packages/pyspark/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
@@ -347,7 +333,7 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [3]:</pre></div><div id="b8577799" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_messages(path):</span>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_messages(path):</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> spark.read.option(<span class="st">"basePath"</span>, path).parquet(path)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Newer Spark reads received_ts as TIMESTAMP_NTZ; a plain timestamp keeps date arithmetic simple</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> df.withColumn(<span class="st">"received_ts"</span>, F.col(<span class="st">"received_ts"</span>).cast(<span class="st">"timestamp"</span>))</span>
@@ -355,7 +341,7 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> read_messages(<span class="ss">f"</span><span class="sc">{</span>RAW<span class="sc">}</span><span class="ss">/messages"</span>)</span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>raw_files <span class="op">=</span> <span class="bu">len</span>(raw.inputFiles())</span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>raw_rows <span class="op">=</span> timed(<span class="st">"raw: count rows"</span>, <span class="kw">lambda</span>: raw.count())</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"raw files: </span><span class="sc">{</span>raw_files<span class="sc">:,}</span><span class="ss">  rows: </span><span class="sc">{</span>raw_rows<span class="sc">:,}</span><span class="ss">  partitions: </span><span class="sc">{</span>raw<span class="sc">.</span>rdd<span class="sc">.</span>getNumPartitions()<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"raw files: </span><span class="sc">{</span>raw_files<span class="sc">:,}</span><span class="ss">  rows: </span><span class="sc">{</span>raw_rows<span class="sc">:,}</span><span class="ss">  partitions: </span><span class="sc">{</span>raw<span class="sc">.</span>rdd<span class="sc">.</span>getNumPartitions()<span class="sc">}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
 SLF4J: Defaulting to no-operation (NOP) logger implementation
@@ -373,14 +359,14 @@ raw files: 18,250  rows: 50,000,000  partitions: 589</code></pre>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="7dd5f942" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compact():</span>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compact():</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    (raw.repartition(<span class="st">"date"</span>)              <span class="co"># all rows of a day land in one task -&gt; one output file per day</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>        .write.mode(<span class="st">"overwrite"</span>)</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        .partitionBy(<span class="st">"date"</span>)</span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        .parquet(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/compacted/messages"</span>))</span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    spark.read.parquet(<span class="ss">f"</span><span class="sc">{</span>RAW<span class="sc">}</span><span class="ss">/users.parquet"</span>).write.mode(<span class="st">"overwrite"</span>).parquet(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/compacted/users"</span>)</span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>timed(<span class="st">"compact: rewrite to one file per day"</span>, compact)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>timed(<span class="st">"compact: rewrite to one file per day"</span>, compact)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>                                                                                </code></pre>
 </div>
@@ -389,14 +375,14 @@ raw files: 18,250  rows: 50,000,000  partitions: 589</code></pre>
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [5]:</pre></div><div id="6a020943" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>msgs <span class="op">=</span> read_messages(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/compacted/messages"</span>)</span>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>msgs <span class="op">=</span> read_messages(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/compacted/messages"</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>users <span class="op">=</span> spark.read.parquet(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/compacted/users"</span>)</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>compact_files <span class="op">=</span> <span class="bu">len</span>(msgs.inputFiles())</span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>compact_rows <span class="op">=</span> timed(<span class="st">"compacted: count rows"</span>, <span class="kw">lambda</span>: msgs.count())</span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"compacted files: </span><span class="sc">{</span>compact_files<span class="sc">:,}</span><span class="ss">  rows: </span><span class="sc">{</span>compact_rows<span class="sc">:,}</span><span class="ss">  partitions: </span><span class="sc">{</span>msgs<span class="sc">.</span>rdd<span class="sc">.</span>getNumPartitions()<span class="sc">}</span><span class="ss">"</span>)</span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> compact_rows <span class="op">==</span> raw_rows, <span class="st">"row count changed during compaction"</span></span>
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>msgs <span class="op">=</span> msgs.withColumn(<span class="st">"group"</span>, F.coalesce(<span class="st">"fraud_pattern"</span>, F.lit(<span class="st">"normal"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>msgs <span class="op">=</span> msgs.withColumn(<span class="st">"group"</span>, F.coalesce(<span class="st">"fraud_pattern"</span>, F.lit(<span class="st">"normal"</span>)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>[Stage 11:=====================================================&gt;  (21 + 1) / 22]</code></pre>
 </div>
@@ -414,7 +400,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [6]:</pre></div><div id="7b9a1d28" class="cell" data-execution_count="6">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>overview <span class="op">=</span> timed(<span class="st">"C1 overview"</span>, <span class="kw">lambda</span>: msgs.agg(</span>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>overview <span class="op">=</span> timed(<span class="st">"C1 overview"</span>, <span class="kw">lambda</span>: msgs.agg(</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    F.count(<span class="st">"*"</span>).alias(<span class="st">"messages"</span>),</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    F.countDistinct(<span class="st">"user_id"</span>).alias(<span class="st">"users"</span>),</span>
 <span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    F.countDistinct(<span class="st">"session_id"</span>).alias(<span class="st">"sessions"</span>),</span>
@@ -424,7 +410,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 <span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    F.<span class="bu">max</span>(<span class="st">"received_ts"</span>).alias(<span class="st">"last_message"</span>),</span>
 <span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>).toPandas())</span>
 <span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>overview.to_csv(LOCAL_OUT <span class="op">/</span> <span class="st">"C1_overview.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>overview.T.rename(columns<span class="op">=</span>{<span class="dv">0</span>: <span class="st">"value"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>overview.T.rename(columns<span class="op">=</span>{<span class="dv">0</span>: <span class="st">"value"</span>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>                                                                                </code></pre>
 </div>
@@ -435,7 +421,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -444,31 +430,31 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">messages</th>
+<td data-quarto-table-cell-role="th">messages</td>
 <td>50000000</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">users</th>
+<td data-quarto-table-cell-role="th">users</td>
 <td>1000000</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">sessions</th>
+<td data-quarto-table-cell-role="th">sessions</td>
 <td>14709922</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">label_coverage</th>
+<td data-quarto-table-cell-role="th">label_coverage</td>
 <td>0.3</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">fraud_message_rate</th>
+<td data-quarto-table-cell-role="th">fraud_message_rate</td>
 <td>0.0129</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">first_message</th>
+<td data-quarto-table-cell-role="th">first_message</td>
 <td>2025-11-01 00:00:01</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">last_message</th>
+<td data-quarto-table-cell-role="th">last_message</td>
 <td>2026-10-31 23:58:58</td>
 </tr>
 </tbody>
@@ -478,7 +464,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [7]:</pre></div><div id="5f892d5b" class="cell" data-execution_count="7">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>persona <span class="op">=</span> timed(<span class="st">"C1 persona table"</span>, <span class="kw">lambda</span>: users.groupBy(<span class="st">"persona"</span>).agg(</span>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>persona <span class="op">=</span> timed(<span class="st">"C1 persona table"</span>, <span class="kw">lambda</span>: users.groupBy(<span class="st">"persona"</span>).agg(</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    F.count(<span class="st">"*"</span>).alias(<span class="st">"users"</span>),</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    F.<span class="bu">sum</span>(<span class="st">"n_messages"</span>).alias(<span class="st">"all_messages"</span>),</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    F.<span class="bu">sum</span>(<span class="st">"n_fraud_messages"</span>).alias(<span class="st">"fraud_messages"</span>),</span>
@@ -487,7 +473,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 <span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>persona[<span class="st">"share_of_fraud_messages"</span>] <span class="op">=</span> (persona[<span class="st">"fraud_messages"</span>] <span class="op">/</span> persona[<span class="st">"fraud_messages"</span>].<span class="bu">sum</span>()).<span class="bu">round</span>(<span class="dv">4</span>)</span>
 <span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>persona <span class="op">=</span> persona.sort_values(<span class="st">"users"</span>, ascending<span class="op">=</span><span class="va">False</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>persona.to_csv(LOCAL_OUT <span class="op">/</span> <span class="st">"C1_persona.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>persona</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>persona</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>[Stage 20:=============================&gt;                            (1 + 1) / 2]</code></pre>
 </div>
@@ -501,7 +487,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -515,7 +501,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">0</th>
+<td data-quarto-table-cell-role="th">0</td>
 <td>normal</td>
 <td>920000</td>
 <td>46355980</td>
@@ -524,7 +510,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 <td>0.0000</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">1</th>
+<td data-quarto-table-cell-role="th">1</td>
 <td>account_takeover</td>
 <td>19927</td>
 <td>966714</td>
@@ -533,7 +519,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 <td>0.1854</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2</th>
+<td data-quarto-table-cell-role="th">2</td>
 <td>card_testing</td>
 <td>16127</td>
 <td>871015</td>
@@ -542,7 +528,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 <td>0.2876</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">3</th>
+<td data-quarto-table-cell-role="th">3</td>
 <td>money_mule</td>
 <td>16116</td>
 <td>830000</td>
@@ -551,7 +537,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 <td>0.2250</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">4</th>
+<td data-quarto-table-cell-role="th">4</td>
 <td>location_anomaly</td>
 <td>15962</td>
 <td>366606</td>
@@ -560,7 +546,7 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 <td>0.1360</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">5</th>
+<td data-quarto-table-cell-role="th">5</td>
 <td>night_activity</td>
 <td>11868</td>
 <td>609685</td>
@@ -575,13 +561,13 @@ compacted files: 365  rows: 50,000,000  partitions: 22</code></pre>
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [8]:</pre></div><div id="d6dc2d09" class="cell" data-execution_count="8">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> timed(<span class="st">"C1 daily"</span>, <span class="kw">lambda</span>: msgs.groupBy(F.to_date(<span class="st">"received_ts"</span>).alias(<span class="st">"day"</span>)).agg(</span>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> timed(<span class="st">"C1 daily"</span>, <span class="kw">lambda</span>: msgs.groupBy(F.to_date(<span class="st">"received_ts"</span>).alias(<span class="st">"day"</span>)).agg(</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    F.count(<span class="st">"*"</span>).alias(<span class="st">"messages"</span>),</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    F.avg(F.col(<span class="st">"is_fraud"</span>).cast(<span class="st">"int"</span>)).alias(<span class="st">"fraud_rate"</span>),</span>
 <span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>).orderBy(<span class="st">"day"</span>).toPandas())</span>
 <span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>daily.to_csv(LOCAL_OUT <span class="op">/</span> <span class="st">"C1_daily.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
 <span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"days: </span><span class="sc">{</span><span class="bu">len</span>(daily)<span class="sc">}</span><span class="ss">  fraud rate: mean </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss">, "</span></span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"min </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2%}</span><span class="ss">, max </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"min </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2%}</span><span class="ss">, max </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2%}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>                                                                                </code></pre>
 </div>
@@ -597,7 +583,7 @@ days: 365  fraud rate: mean 1.29%, min 1.06%, max 1.57%</code></pre>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [9]:</pre></div><div id="a26d618d" class="cell" data-execution_count="9">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> Window.partitionBy(<span class="st">"user_id"</span>).orderBy(<span class="st">"received_ts"</span>, <span class="st">"message_id"</span>)</span>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> Window.partitionBy(<span class="st">"user_id"</span>).orderBy(<span class="st">"received_ts"</span>, <span class="st">"message_id"</span>)</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>gaps <span class="op">=</span> (</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    msgs.select(<span class="st">"user_id"</span>, <span class="st">"session_id"</span>, <span class="st">"message_id"</span>, <span class="st">"received_ts"</span>, <span class="st">"group"</span>)</span>
 <span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    .withColumn(<span class="st">"prev_ts"</span>, F.lag(<span class="st">"received_ts"</span>).over(w))</span>
@@ -607,7 +593,7 @@ days: 365  fraud rate: mean 1.29%, min 1.06%, max 1.57%</code></pre>
 <span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    .withColumn(<span class="st">"scope"</span>, F.when(F.col(<span class="st">"session_id"</span>) <span class="op">==</span> F.col(<span class="st">"prev_session"</span>), <span class="st">"within_session"</span>)</span>
 <span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>                          .otherwise(<span class="st">"between_sessions"</span>))</span>
 <span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>gaps.explain()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>gaps.explain()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>== Physical Plan ==
 AdaptiveSparkPlan isFinalPlan=false
@@ -623,14 +609,14 @@ AdaptiveSparkPlan isFinalPlan=false
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [10]:</pre></div><div id="58c7d89f" class="cell" data-execution_count="10">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>gap_q <span class="op">=</span> timed(<span class="st">"C3 gap quantiles (window function)"</span>, <span class="kw">lambda</span>: gaps.groupBy(<span class="st">"scope"</span>, <span class="st">"group"</span>).agg(</span>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>gap_q <span class="op">=</span> timed(<span class="st">"C3 gap quantiles (window function)"</span>, <span class="kw">lambda</span>: gaps.groupBy(<span class="st">"scope"</span>, <span class="st">"group"</span>).agg(</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    F.count(<span class="st">"*"</span>).alias(<span class="st">"n"</span>),</span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    F.percentile_approx(<span class="st">"gap_s"</span>, [<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>], <span class="dv">1000</span>).alias(<span class="st">"q"</span>),</span>
 <span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>).toPandas())</span>
 <span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>gap_q[[<span class="st">"p10_s"</span>, <span class="st">"median_s"</span>, <span class="st">"p90_s"</span>]] <span class="op">=</span> pd.DataFrame(gap_q[<span class="st">"q"</span>].tolist(), index<span class="op">=</span>gap_q.index)</span>
 <span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>gap_q <span class="op">=</span> gap_q.drop(columns<span class="op">=</span><span class="st">"q"</span>).sort_values([<span class="st">"scope"</span>, <span class="st">"median_s"</span>]).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>gap_q.to_csv(LOCAL_OUT <span class="op">/</span> <span class="st">"C3_gap_quantiles.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>gap_q</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>gap_q</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>[Stage 36:&gt;                                                         (0 + 1) / 1]</code></pre>
 </div>
@@ -644,7 +630,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -658,7 +644,7 @@ AdaptiveSparkPlan isFinalPlan=false
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">0</th>
+<td data-quarto-table-cell-role="th">0</td>
 <td>between_sessions</td>
 <td>normal</td>
 <td>13635242</td>
@@ -667,7 +653,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>4552331</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">1</th>
+<td data-quarto-table-cell-role="th">1</td>
 <td>between_sessions</td>
 <td>location_anomaly</td>
 <td>15962</td>
@@ -676,7 +662,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>6552256</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2</th>
+<td data-quarto-table-cell-role="th">2</td>
 <td>between_sessions</td>
 <td>account_takeover</td>
 <td>18286</td>
@@ -685,7 +671,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>5352065</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">3</th>
+<td data-quarto-table-cell-role="th">3</td>
 <td>between_sessions</td>
 <td>night_activity</td>
 <td>10829</td>
@@ -694,7 +680,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>5338771</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">4</th>
+<td data-quarto-table-cell-role="th">4</td>
 <td>between_sessions</td>
 <td>money_mule</td>
 <td>14799</td>
@@ -703,7 +689,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>5366868</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">5</th>
+<td data-quarto-table-cell-role="th">5</td>
 <td>between_sessions</td>
 <td>card_testing</td>
 <td>14804</td>
@@ -712,7 +698,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>5361632</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">6</th>
+<td data-quarto-table-cell-role="th">6</td>
 <td>within_session</td>
 <td>card_testing</td>
 <td>169247</td>
@@ -721,7 +707,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>222</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">7</th>
+<td data-quarto-table-cell-role="th">7</td>
 <td>within_session</td>
 <td>normal</td>
 <td>34725489</td>
@@ -730,7 +716,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>433</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">8</th>
+<td data-quarto-table-cell-role="th">8</td>
 <td>within_session</td>
 <td>account_takeover</td>
 <td>99579</td>
@@ -739,7 +725,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>495</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">9</th>
+<td data-quarto-table-cell-role="th">9</td>
 <td>within_session</td>
 <td>location_anomaly</td>
 <td>71697</td>
@@ -748,7 +734,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>1153</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">10</th>
+<td data-quarto-table-cell-role="th">10</td>
 <td>within_session</td>
 <td>night_activity</td>
 <td>95177</td>
@@ -757,7 +743,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>1688</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">11</th>
+<td data-quarto-table-cell-role="th">11</td>
 <td>within_session</td>
 <td>money_mule</td>
 <td>128889</td>
@@ -778,7 +764,7 @@ AdaptiveSparkPlan isFinalPlan=false
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [11]:</pre></div><div id="84f97300" class="cell" data-execution_count="11">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>sessions <span class="op">=</span> msgs.groupBy(<span class="st">"session_id"</span>).agg(</span>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>sessions <span class="op">=</span> msgs.groupBy(<span class="st">"session_id"</span>).agg(</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    F.first(<span class="st">"group"</span>).alias(<span class="st">"group"</span>),</span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    F.first(<span class="st">"user_id"</span>).alias(<span class="st">"user_id"</span>),</span>
 <span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    F.count(<span class="st">"*"</span>).alias(<span class="st">"n_messages"</span>),</span>
@@ -798,7 +784,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> [<span class="st">"normal"</span>, <span class="st">"account_takeover"</span>, <span class="st">"money_mule"</span>, <span class="st">"card_testing"</span>, <span class="st">"location_anomaly"</span>, <span class="st">"night_activity"</span>]</span>
 <span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a>sess <span class="op">=</span> sess.set_index(<span class="st">"group"</span>).reindex(order).reset_index()</span>
 <span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a>sess.to_csv(LOCAL_OUT <span class="op">/</span> <span class="st">"C4_session_summary.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a>sess</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a>sess</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>                                                                                </code></pre>
 </div>
@@ -818,7 +804,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -832,7 +818,7 @@ AdaptiveSparkPlan isFinalPlan=false
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">0</th>
+<td data-quarto-table-cell-role="th">0</td>
 <td>normal</td>
 <td>14629922</td>
 <td>3</td>
@@ -841,7 +827,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>14.8</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">1</th>
+<td data-quarto-table-cell-role="th">1</td>
 <td>account_takeover</td>
 <td>19927</td>
 <td>6</td>
@@ -850,7 +836,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>28.7</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2</th>
+<td data-quarto-table-cell-role="th">2</td>
 <td>money_mule</td>
 <td>16116</td>
 <td>9</td>
@@ -859,7 +845,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>296.5</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">3</th>
+<td data-quarto-table-cell-role="th">3</td>
 <td>card_testing</td>
 <td>16127</td>
 <td>11</td>
@@ -868,7 +854,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>24.6</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">4</th>
+<td data-quarto-table-cell-role="th">4</td>
 <td>location_anomaly</td>
 <td>15962</td>
 <td>5</td>
@@ -877,7 +863,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <td>62.6</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">5</th>
+<td data-quarto-table-cell-role="th">5</td>
 <td>night_activity</td>
 <td>11868</td>
 <td>9</td>
@@ -897,7 +883,7 @@ AdaptiveSparkPlan isFinalPlan=false
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [12]:</pre></div><div id="1d9c25c3" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> pd.Series({</span>
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> pd.Series({</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"messages"</span>: <span class="ss">f"</span><span class="sc">{</span>raw_rows<span class="sc">:,}</span><span class="ss">"</span>,</span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"users"</span>: <span class="ss">f"</span><span class="sc">{</span><span class="bu">int</span>(overview.loc[<span class="dv">0</span>, <span class="st">'users'</span>])<span class="sc">:,}</span><span class="ss">"</span>,</span>
 <span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"sessions"</span>: <span class="ss">f"</span><span class="sc">{</span><span class="bu">int</span>(overview.loc[<span class="dv">0</span>, <span class="st">'sessions'</span>])<span class="sc">:,}</span><span class="ss">"</span>,</span>
@@ -910,12 +896,12 @@ AdaptiveSparkPlan isFinalPlan=false
 <span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>timing_table <span class="op">=</span> pd.Series(timings, name<span class="op">=</span><span class="st">"seconds"</span>).to_frame()</span>
 <span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a>timing_table.to_csv(LOCAL_OUT <span class="op">/</span> <span class="st">"timings.csv"</span>)</span>
-<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a>timing_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a>timing_table</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -924,27 +910,27 @@ AdaptiveSparkPlan isFinalPlan=false
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">messages</th>
+<td data-quarto-table-cell-role="th">messages</td>
 <td>50,000,000</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">users</th>
+<td data-quarto-table-cell-role="th">users</td>
 <td>1,000,000</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">sessions</th>
+<td data-quarto-table-cell-role="th">sessions</td>
 <td>14,709,922</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">raw files</th>
+<td data-quarto-table-cell-role="th">raw files</td>
 <td>18,250</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">compacted files</th>
+<td data-quarto-table-cell-role="th">compacted files</td>
 <td>365</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">cores</th>
+<td data-quarto-table-cell-role="th">cores</td>
 <td>6</td>
 </tr>
 </tbody>
@@ -956,7 +942,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -965,39 +951,39 @@ AdaptiveSparkPlan isFinalPlan=false
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">raw: count rows</th>
+<td data-quarto-table-cell-role="th">raw: count rows</td>
 <td>319.8</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">compact: rewrite to one file per day</th>
+<td data-quarto-table-cell-role="th">compact: rewrite to one file per day</td>
 <td>560.9</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">compacted: count rows</th>
+<td data-quarto-table-cell-role="th">compacted: count rows</td>
 <td>10.0</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">C1 overview</th>
+<td data-quarto-table-cell-role="th">C1 overview</td>
 <td>32.7</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">C1 persona table</th>
+<td data-quarto-table-cell-role="th">C1 persona table</td>
 <td>1.5</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">C1 daily</th>
+<td data-quarto-table-cell-role="th">C1 daily</td>
 <td>13.0</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">C3 gap quantiles (window function)</th>
+<td data-quarto-table-cell-role="th">C3 gap quantiles (window function)</td>
 <td>52.1</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">C4 write session table</th>
+<td data-quarto-table-cell-role="th">C4 write session table</td>
 <td>74.5</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">C4 session summary</th>
+<td data-quarto-table-cell-role="th">C4 session summary</td>
 <td>12.5</td>
 </tr>
 </tbody>
@@ -1010,7 +996,7 @@ AdaptiveSparkPlan isFinalPlan=false
 <p>Before stopping: take the screenshots (Master UI on 8080, Executors and SQL / DataFrame tabs on 4040). They disappear once the session stops.</p>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [13]:</pre></div><div id="ef5893f5" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>spark.stop()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>spark.stop()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div></div>
      </main>
 <!-- /main column -->  <script id="quarto-html-after-body" type="application/javascript">
@@ -1064,14 +1050,13 @@ AdaptiveSparkPlan isFinalPlan=false
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-      const outerScaffold = trigger.parentElement.cloneNode(true);
-      const codeEl = outerScaffold.querySelector('code');
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
         }
-      }
-      return codeEl.innerText;
+        return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
@@ -1087,30 +1072,11 @@ AdaptiveSparkPlan isFinalPlan=false
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
         var filterRegex = new RegExp('/' + window.location.host + '/');
-      const newWindowLabel = "(opens in a new tab)";
-      const newWindowNoteId = "quarto-ext-newwindow-label";
-      // Links reference one hidden label through aria-describedby, so the
-      // announcement never changes their accessible name.
-      var describeNewWindow = (link) => {
-        if (!window.document.getElementById(newWindowNoteId)) {
-          var newWindowNote = window.document.createElement("span");
-          newWindowNote.id = newWindowNoteId;
-          newWindowNote.hidden = true;
-          newWindowNote.textContent = newWindowLabel;
-          window.document.body.appendChild(newWindowNote);
-        }
-        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
-        if (!describedBy.includes(newWindowNoteId)) {
-          describedBy.push(newWindowNoteId);
-          link.setAttribute("aria-describedby", describedBy.join(" "));
-        }
-      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-      window.quartoDecorateExternalLinks = function (root) {
-     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1124,70 +1090,8 @@ AdaptiveSparkPlan isFinalPlan=false
             if (link.getAttribute("rel") === null) {
               link.setAttribute("rel", "noopener");
             }
-            describeNewWindow(link);
-          if (!link.classList.contains('no-external-icon')) {
-          }
         }
       }
-      };
-      window.quartoDecorateExternalLinks(window.document);
-    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-    const hideOnEscAndFocusOut = {
-      name: 'hideOnEscAndFocusOut',
-      defaultValue: true,
-      fn(instance) {
-        const dismiss = () => {
-          // A show scheduled by the trigger delay would otherwise reopen it
-          instance.clearDelayTimeouts();
-          instance.hide();
-        };
-        const onKeyDown = (event) => {
-          if (event.key !== 'Escape') {
-            return;
-          }
-          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-          // except an open reveal.js slide menu, which Esc should close too.
-          // The menu handles keys only when its keyboard option is on.
-          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-            window.Reveal.getConfig().menu?.keyboard !== false;
-          if (!menuHandlesEsc) {
-            event.stopPropagation();
-          }
-          if (instance.popper.contains(window.document.activeElement)) {
-            // Disabled while refocusing so the focus trigger does not reopen it
-            instance.disable();
-            instance.reference.focus();
-            instance.enable();
-          }
-          dismiss();
-        };
-        const onFocusOut = (event) => {
-          const target = event.relatedTarget;
-          if (target && !instance.reference.contains(target) &&
-              !instance.popper.contains(target)) {
-            dismiss();
-          }
-        };
-        // On the trigger too: a click trigger (code-annotations: select) has no
-        // blur handling. Attached for the instance's lifetime so leaving the
-        // trigger also cancels a show still pending on the trigger delay.
-        instance.reference.addEventListener('focusout', onFocusOut);
-        return {
-          onShow() {
-            window.document.addEventListener('keydown', onKeyDown, true);
-            instance.popper.addEventListener('focusout', onFocusOut);
-          },
-          onHide() {
-            window.document.removeEventListener('keydown', onKeyDown, true);
-            instance.popper.removeEventListener('focusout', onFocusOut);
-          },
-          onDestroy() {
-            instance.reference.removeEventListener('focusout', onFocusOut);
-          },
-        };
-      },
-    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1201,7 +1105,6 @@ AdaptiveSparkPlan isFinalPlan=false
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
-        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1364,54 +1267,44 @@ AdaptiveSparkPlan isFinalPlan=false
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          // Each band is positioned against its own containing block, which is
-          // not the offsetParent of the lines, so place it from client rects.
-          const placeBand = (band, firstEl, lastEl, codeBlock) => {
-            const container = band.offsetParent;
-            if (container === null) {
-              return;
-            }
-            const containerRect = container.getBoundingClientRect();
-            // Reveal.js scales slides with a transform, so convert client
-            // pixels back to the CSS pixels of the container.
-            const scale = containerRect.height / container.offsetHeight || 1;
-            const firstRect = firstEl.getBoundingClientRect();
-            const lastRect = lastEl.getBoundingClientRect();
-            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
-            const height = (lastRect.bottom - firstRect.top) / scale;
-            band.style.top = top - 2 + "px";
-            band.style.height = height + 4 + "px";
-            if (codeBlock) {
-              // Without the copy button wrapper, the containing block is wider
-              // than the code block, so span the code block explicitly.
-              const blockRect = codeBlock.getBoundingClientRect();
-              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
-              band.style.width = blockRect.width / scale + "px";
-            }
-          };
+          let top = null;
+          let height = null;
+          let parent = null;
           if (lineIds.length > 0) {
-            const el = window.document.getElementById(lineIds[0]);
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const parent = el.parentElement.parentElement;
-            // cook up a div (if necessary) and position it
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
             }
-            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
             }
-            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1509,9 +1402,6 @@ AdaptiveSparkPlan isFinalPlan=false
       }
     }
   });
-  </script>
-  <script type="application/javascript">
-  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>  </div> <!-- /content --> 
   
 </body></html>

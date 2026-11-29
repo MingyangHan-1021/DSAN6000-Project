@@ -1,23 +1,17 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
     <meta charset="utf-8">
-    <meta name="generator" content="quarto-1.11.9">
+    <meta name="generator" content="quarto-1.7.31">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
     <title>Spark MLlib Intent Classifier: Banking77</title>
     <style>
-      /* Default styles provided by pandoc.
-      ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-      */
+      code{white-space: pre-wrap;}
       span.smallcaps{font-variant: small-caps;}
-      div.columns{display: flex; gap: 1.5em;}
-      div.column{flex: auto;}
-      @media screen {
-      div.columns{gap: min(4vw, 1.5em);}
-      div.column{overflow-x: auto;}
-      }
+      div.columns{display: flex; gap: min(4vw, 1.5em);}
+      div.column{flex: auto; overflow-x: auto;}
       div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
       ul.task-list{list-style: none;}
       ul.task-list li input[type="checkbox"] {
@@ -112,23 +106,18 @@
       }      
     </style>
 
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script>
     window.document.addEventListener("DOMContentLoaded", function () {
 
       var header = window.document.querySelector("#quarto-embed-header");
-      // Inside the site header, the site navigation offsets the content
-      // and manages headroom
-      const inSiteHeader = header.parentElement.id === "quarto-header";
-      if (!inSiteHeader) {
-        const titleBannerEl = window.document.querySelector("body > #title-block-header");
-        if (titleBannerEl) {
-          titleBannerEl.style.paddingTop = header.clientHeight + "px";
-        }
-        const contentEl = window.document.getElementById('quarto-content');
-        for (const child of contentEl.children) {
-          child.style.paddingTop = header.clientHeight + "px";
-          child.style.marginTop = "1em";
-        }
+      const titleBannerEl = window.document.querySelector("body > #title-block-header");
+      if (titleBannerEl) {
+        titleBannerEl.style.paddingTop = header.clientHeight + "px";
+      }
+      const contentEl = window.document.getElementById('quarto-content');
+      for (const child of contentEl.children) {
+        child.style.paddingTop = header.clientHeight + "px";
+        child.style.marginTop = "1em";
       }
 
       // Use the article root if the `back` call doesn't work. This isn't perfect
@@ -140,21 +129,19 @@
             // if location was not changed in 100 ms, then there is no history back
             if(currentUrl === window.location.href){              
                 // redirect to site root
-                window.location.href = "...html";
+                window.location.href = "../index.html";
             }
         }, 100);
       }
 
-      if (!inSiteHeader) {
-        const headroom = new window.Headroom(header, {
-          tolerance: 5,
-          onPin: function () {
-          },
-          onUnpin: function () {
-          },
-        });
-        headroom.init();
-      }
+      const headroom = new window.Headroom(header, {
+        tolerance: 5,
+        onPin: function () {
+        },
+        onUnpin: function () {
+        },
+      });
+      headroom.init();
     });
     </script>
 
@@ -163,28 +150,27 @@
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e1a5c8363afafaef2c763b6775fbf3ca.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4f411e114d711e524ac8968afe1debc7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-     <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+<link href="../site_libs/bootstrap/bootstrap-36fdccf44042aabdbe491d587356457f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>  
       </head>
 
-  <body class="quarto-notebook quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
-    <nav id="quarto-embed-header" class="headroom fixed-top bg-primary" aria-labelledby="quarto-embed-title">
-
-      <a href="...html" onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link"><i class="bi bi-caret-left"></i> Back to Article</a>
-      <h6 id="quarto-embed-title"><i class="bi bi-journal-code"></i> Spark MLlib Intent Classifier: Banking77</h6>
+  <body class="quarto-notebook quarto-light">
+    <div id="quarto-embed-header" class="headroom fixed-top bg-primary">
+      
+      <a onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link" href=""><i class="bi bi-caret-left"></i> Back to Article</a>
+      <h6><i class="bi bi-journal-code"></i> Spark MLlib intent classifier</h6>
 
             <a href="../spark/intent_classifier.ipynb" class="btn btn-primary quarto-download-embed" download="intent_classifier.ipynb">Download Notebook</a>
-          </nav>
+          </div>
 
      <header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
@@ -213,7 +199,7 @@
     </div>  </div>
 </header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
 <div id="quarto-sidebar-toc-left" class="sidebar toc-left">
-  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+  <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
@@ -226,7 +212,7 @@
 </div>
 <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
 </div>
-<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">      
+<main class="content quarto-banner-title-block" id="quarto-document-content">      
 
        <div id="f79c88d6" class="cell markdown">
 <p>This notebook trains a 77-class intent classifier with <strong>Spark MLlib</strong> and uses it to label the <strong>unlabeled</strong> messages in the simulated OLTP stream, following the vignette’s setup:</p>
@@ -238,7 +224,7 @@
 <p>Steps 1. Train on the Banking77 train split, evaluate on the held-out test split 2. Inspect accuracy for the fraud-relevant intents 3. Score every unlabeled message in the stream and save the predictions 4. Flag low-confidence predictions for human review</p>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [12]:</pre></div><div id="d56b176a" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -294,7 +280,7 @@
 <span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> fn()</span>
 <span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    timings[name] <span class="op">=</span> <span class="bu">round</span>(time.time() <span class="op">-</span> start, <span class="dv">1</span>)</span>
 <span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>timings[name]<span class="sc">}</span><span class="ss"> s"</span>)</span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>26/11/26 11:15:24 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.</code></pre>
 </div>
@@ -308,7 +294,7 @@
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [13]:</pre></div><div id="9a3f134a" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> spark.read.parquet(TRAIN_PATH)</span>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> spark.read.parquet(TRAIN_PATH)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>dim <span class="op">=</span> spark.read.parquet(DIM_PATH).select(</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    F.col(<span class="st">"intent_id"</span>).cast(<span class="st">"double"</span>).alias(<span class="st">"label"</span>), <span class="st">"intent"</span>, <span class="st">"fraud_type"</span>, <span class="st">"risk_level"</span>)</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -328,7 +314,7 @@
 <span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    LogisticRegression(featuresCol<span class="op">=</span><span class="st">"features"</span>, labelCol<span class="op">=</span><span class="st">"label"</span>, maxIter<span class="op">=</span><span class="dv">100</span>,</span>
 <span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>                       regParam<span class="op">=</span><span class="fl">0.01</span>, elasticNetParam<span class="op">=</span><span class="fl">0.0</span>, family<span class="op">=</span><span class="st">"multinomial"</span>),</span>
 <span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>])</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> timed(<span class="st">"train pipeline"</span>, <span class="kw">lambda</span>: pipeline.fit(train))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> timed(<span class="st">"train pipeline"</span>, <span class="kw">lambda</span>: pipeline.fit(train))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>train: 10,003  test: 3,080</code></pre>
 </div>
@@ -340,12 +326,12 @@
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [14]:</pre></div><div id="3c35bc35" class="cell" data-execution_count="14">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pred_test <span class="op">=</span> model.transform(test).cache()</span>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pred_test <span class="op">=</span> model.transform(test).cache()</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>evaluate <span class="op">=</span> <span class="kw">lambda</span> metric: MulticlassClassificationEvaluator(</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    labelCol<span class="op">=</span><span class="st">"label"</span>, predictionCol<span class="op">=</span><span class="st">"prediction"</span>, metricName<span class="op">=</span>metric).evaluate(pred_test)</span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>metrics <span class="op">=</span> {m: <span class="bu">round</span>(timed(<span class="ss">f"evaluate </span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">"</span>, <span class="kw">lambda</span> m<span class="op">=</span>m: evaluate(m)), <span class="dv">4</span>)</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> m <span class="kw">in</span> [<span class="st">"accuracy"</span>, <span class="st">"f1"</span>, <span class="st">"weightedPrecision"</span>, <span class="st">"weightedRecall"</span>]}</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>pd.Series(metrics, name<span class="op">=</span><span class="st">"test split"</span>).to_frame()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>pd.Series(metrics, name<span class="op">=</span><span class="st">"test split"</span>).to_frame()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>26/11/26 11:16:15 WARN DAGScheduler: Broadcasting large task binary with size 6.9 MiB
                                                                                 </code></pre>
@@ -369,7 +355,7 @@ evaluate weightedRecall: 0.1 s</code></pre>
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -378,19 +364,19 @@ evaluate weightedRecall: 0.1 s</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">accuracy</th>
+<td data-quarto-table-cell-role="th">accuracy</td>
 <td>0.8445</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">f1</th>
+<td data-quarto-table-cell-role="th">f1</td>
 <td>0.8449</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">weightedPrecision</th>
+<td data-quarto-table-cell-role="th">weightedPrecision</td>
 <td>0.8517</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">weightedRecall</th>
+<td data-quarto-table-cell-role="th">weightedRecall</td>
 <td>0.8445</td>
 </tr>
 </tbody>
@@ -406,7 +392,7 @@ evaluate weightedRecall: 0.1 s</code></pre>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [15]:</pre></div><div id="498bee12" class="cell" data-execution_count="15">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>by_type <span class="op">=</span> (</span>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>by_type <span class="op">=</span> (</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    pred_test.join(dim, <span class="st">"label"</span>)</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    .join(dim.select(F.col(<span class="st">"label"</span>).alias(<span class="st">"prediction"</span>), F.col(<span class="st">"fraud_type"</span>).alias(<span class="st">"pred_fraud_type"</span>)),</span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>          <span class="st">"prediction"</span>, <span class="st">"left"</span>)</span>
@@ -421,7 +407,7 @@ evaluate weightedRecall: 0.1 s</code></pre>
 <span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    .toPandas()</span>
 <span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>by_type.to_csv(LOCAL_OUT <span class="op">/</span> <span class="st">"intent_accuracy_by_fraud_type.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>by_type</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>by_type</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>26/11/26 11:16:16 WARN DAGScheduler: Broadcasting large task binary with size 6.9 MiB</code></pre>
 </div>
@@ -429,7 +415,7 @@ evaluate weightedRecall: 0.1 s</code></pre>
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -441,49 +427,49 @@ evaluate weightedRecall: 0.1 s</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">0</th>
+<td data-quarto-table-cell-role="th">0</td>
 <td>identity_kyc_bypass</td>
 <td>120</td>
 <td>0.758</td>
 <td>0.017</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">1</th>
+<td data-quarto-table-cell-role="th">1</td>
 <td>virtual_card_abuse</td>
 <td>120</td>
 <td>0.775</td>
 <td>0.150</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2</th>
+<td data-quarto-table-cell-role="th">2</td>
 <td>card_compromise</td>
 <td>160</td>
 <td>0.813</td>
 <td>0.100</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">3</th>
+<td data-quarto-table-cell-role="th">3</td>
 <td>ordinary</td>
 <td>2200</td>
 <td>0.843</td>
 <td>0.000</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">4</th>
+<td data-quarto-table-cell-role="th">4</td>
 <td>refund_chargeback_abuse</td>
 <td>120</td>
 <td>0.875</td>
 <td>0.058</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">5</th>
+<td data-quarto-table-cell-role="th">5</td>
 <td>app_fraud_money_mule</td>
 <td>160</td>
 <td>0.894</td>
 <td>0.094</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">6</th>
+<td data-quarto-table-cell-role="th">6</td>
 <td>account_takeover</td>
 <td>200</td>
 <td>0.925</td>
@@ -496,8 +482,8 @@ evaluate weightedRecall: 0.1 s</code></pre>
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [16]:</pre></div><div id="71096e1e" class="cell" data-execution_count="16">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>model.write().overwrite().save(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/intent_model"</span>)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"model saved to"</span>, <span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/intent_model"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>model.write().overwrite().save(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/intent_model"</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"model saved to"</span>, <span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/intent_model"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>26/11/26 11:16:18 WARN TaskSetManager: Stage 127 contains a task of very large size (6268 KiB). The maximum recommended task size is 1000 KiB.</code></pre>
 </div>
@@ -512,18 +498,18 @@ evaluate weightedRecall: 0.1 s</code></pre>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [17]:</pre></div><div id="d1e05c40" class="cell" data-execution_count="17">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>stream <span class="op">=</span> spark.read.option(<span class="st">"basePath"</span>, STREAM_PATH).parquet(STREAM_PATH)</span>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>stream <span class="op">=</span> spark.read.option(<span class="st">"basePath"</span>, STREAM_PATH).parquet(STREAM_PATH)</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>labeled <span class="op">=</span> stream.where(F.col(<span class="st">"label"</span>).isNotNull())</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>unlabeled <span class="op">=</span> stream.where(F.col(<span class="st">"label"</span>).isNull())</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>n_lab, n_unlab <span class="op">=</span> timed(<span class="st">"split labeled / unlabeled"</span>, <span class="kw">lambda</span>: (labeled.count(), unlabeled.count()))</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"labeled (training table): </span><span class="sc">{</span>n_lab<span class="sc">:,}</span><span class="ss">   unlabeled (scoring table): </span><span class="sc">{</span>n_unlab<span class="sc">:,}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"labeled (training table): </span><span class="sc">{</span>n_lab<span class="sc">:,}</span><span class="ss">   unlabeled (scoring table): </span><span class="sc">{</span>n_unlab<span class="sc">:,}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>split labeled / unlabeled: 0.5 s
 labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></pre>
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [18]:</pre></div><div id="8aa77bd9" class="cell" data-execution_count="18">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>scoring_model <span class="op">=</span> PipelineModel.load(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/intent_model"</span>)</span>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>scoring_model <span class="op">=</span> PipelineModel.load(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/intent_model"</span>)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>scored <span class="op">=</span> (</span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    scoring_model.transform(unlabeled.select(<span class="st">"message_id"</span>, <span class="st">"user_id"</span>, <span class="st">"session_id"</span>,</span>
@@ -537,7 +523,7 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
 <span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">"fraud_type"</span>, <span class="st">"risk_level"</span>, F.<span class="bu">round</span>(<span class="st">"confidence"</span>, <span class="dv">4</span>).alias(<span class="st">"confidence"</span>), <span class="st">"needs_review"</span>)</span>
 <span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>timed(<span class="st">"score and write predictions"</span>,</span>
-<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>      <span class="kw">lambda</span>: scored.write.mode(<span class="st">"overwrite"</span>).partitionBy(<span class="st">"date"</span>).parquet(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/predicted_intents"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>      <span class="kw">lambda</span>: scored.write.mode(<span class="st">"overwrite"</span>).partitionBy(<span class="st">"date"</span>).parquet(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/predicted_intents"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>26/11/26 11:16:21 WARN DAGScheduler: Broadcasting large task binary with size 7.0 MiB
                                                                                 </code></pre>
@@ -552,7 +538,7 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [19]:</pre></div><div id="fa35ca58" class="cell" data-execution_count="19">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>preds <span class="op">=</span> spark.read.parquet(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/predicted_intents"</span>)</span>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>preds <span class="op">=</span> spark.read.parquet(<span class="ss">f"</span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss">/predicted_intents"</span>)</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> timed(<span class="st">"summarise predictions"</span>, <span class="kw">lambda</span>: preds.agg(</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    F.count(<span class="st">"*"</span>).alias(<span class="st">"scored_messages"</span>),</span>
 <span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    F.<span class="bu">round</span>(F.avg(<span class="st">"confidence"</span>), <span class="dv">3</span>).alias(<span class="st">"mean_confidence"</span>),</span>
@@ -560,7 +546,7 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
 <span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    F.<span class="bu">round</span>(F.avg(F.col(<span class="st">"risk_level"</span>).isin(<span class="st">"high"</span>, <span class="st">"medium"</span>).cast(<span class="st">"int"</span>)), <span class="dv">4</span>).alias(<span class="st">"share_risky_intent"</span>),</span>
 <span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>).toPandas())</span>
 <span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>summary.to_csv(LOCAL_OUT <span class="op">/</span> <span class="st">"intent_scoring_summary.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>summary.T.rename(columns<span class="op">=</span>{<span class="dv">0</span>: <span class="st">"value"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>summary.T.rename(columns<span class="op">=</span>{<span class="dv">0</span>: <span class="st">"value"</span>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>summarise predictions: 0.6 s</code></pre>
 </div>
@@ -568,7 +554,7 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -577,19 +563,19 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">scored_messages</th>
+<td data-quarto-table-cell-role="th">scored_messages</td>
 <td>350036.0000</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">mean_confidence</th>
+<td data-quarto-table-cell-role="th">mean_confidence</td>
 <td>0.9380</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">share_needs_review</th>
+<td data-quarto-table-cell-role="th">share_needs_review</td>
 <td>0.0090</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">share_risky_intent</th>
+<td data-quarto-table-cell-role="th">share_risky_intent</td>
 <td>0.0997</td>
 </tr>
 </tbody>
@@ -599,14 +585,14 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [20]:</pre></div><div id="b4a50385" class="cell" data-execution_count="20">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>top <span class="op">=</span> (preds.groupBy(<span class="st">"predicted_intent"</span>, <span class="st">"risk_level"</span>).count()</span>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>top <span class="op">=</span> (preds.groupBy(<span class="st">"predicted_intent"</span>, <span class="st">"risk_level"</span>).count()</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>       .orderBy(F.desc(<span class="st">"count"</span>)).limit(<span class="dv">10</span>).toPandas())</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>top</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>top</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="20">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -617,61 +603,61 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">0</th>
+<td data-quarto-table-cell-role="th">0</td>
 <td>declined_card_payment</td>
 <td>low</td>
 <td>8330</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">1</th>
+<td data-quarto-table-cell-role="th">1</td>
 <td>transfer_timing</td>
 <td>low</td>
 <td>6007</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2</th>
+<td data-quarto-table-cell-role="th">2</td>
 <td>age_limit</td>
 <td>low</td>
 <td>5951</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">3</th>
+<td data-quarto-table-cell-role="th">3</td>
 <td>balance_not_updated_after_bank_transfer</td>
 <td>low</td>
 <td>5864</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">4</th>
+<td data-quarto-table-cell-role="th">4</td>
 <td>declined_transfer</td>
 <td>low</td>
 <td>5863</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">5</th>
+<td data-quarto-table-cell-role="th">5</td>
 <td>pending_transfer</td>
 <td>low</td>
 <td>5837</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">6</th>
+<td data-quarto-table-cell-role="th">6</td>
 <td>get_physical_card</td>
 <td>low</td>
 <td>5825</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">7</th>
+<td data-quarto-table-cell-role="th">7</td>
 <td>pending_card_payment</td>
 <td>low</td>
 <td>5816</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">8</th>
+<td data-quarto-table-cell-role="th">8</td>
 <td>activate_my_card</td>
 <td>low</td>
 <td>5809</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">9</th>
+<td data-quarto-table-cell-role="th">9</td>
 <td>card_payment_fee_charged</td>
 <td>low</td>
 <td>5803</td>
@@ -683,15 +669,15 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [21]:</pre></div><div id="fb40a6a2" class="cell" data-execution_count="21">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>timing_table <span class="op">=</span> pd.Series(timings, name<span class="op">=</span><span class="st">"seconds"</span>).to_frame()</span>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>timing_table <span class="op">=</span> pd.Series(timings, name<span class="op">=</span><span class="st">"seconds"</span>).to_frame()</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>timing_table.to_csv(LOCAL_OUT <span class="op">/</span> <span class="st">"intent_timings.csv"</span>)</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>pd.Series(metrics).to_csv(LOCAL_OUT <span class="op">/</span> <span class="st">"intent_test_metrics.csv"</span>, header<span class="op">=</span>[<span class="st">"value"</span>])</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>timing_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>timing_table</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="21">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -700,35 +686,35 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">train pipeline</th>
+<td data-quarto-table-cell-role="th">train pipeline</td>
 <td>49.1</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">evaluate accuracy</th>
+<td data-quarto-table-cell-role="th">evaluate accuracy</td>
 <td>1.0</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">evaluate f1</th>
+<td data-quarto-table-cell-role="th">evaluate f1</td>
 <td>0.1</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">evaluate weightedPrecision</th>
+<td data-quarto-table-cell-role="th">evaluate weightedPrecision</td>
 <td>0.1</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">evaluate weightedRecall</th>
+<td data-quarto-table-cell-role="th">evaluate weightedRecall</td>
 <td>0.1</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">split labeled / unlabeled</th>
+<td data-quarto-table-cell-role="th">split labeled / unlabeled</td>
 <td>0.5</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">score and write predictions</th>
+<td data-quarto-table-cell-role="th">score and write predictions</td>
 <td>9.3</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">summarise predictions</th>
+<td data-quarto-table-cell-role="th">summarise predictions</td>
 <td>0.6</td>
 </tr>
 </tbody>
@@ -738,7 +724,7 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [22]:</pre></div><div id="21a281f7" class="cell" data-execution_count="22">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>spark.stop()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>spark.stop()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div></div>
      </main>
 <!-- /main column -->  <script id="quarto-html-after-body" type="application/javascript">
@@ -792,14 +778,13 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-      const outerScaffold = trigger.parentElement.cloneNode(true);
-      const codeEl = outerScaffold.querySelector('code');
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
         }
-      }
-      return codeEl.innerText;
+        return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
@@ -815,30 +800,11 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
         var filterRegex = new RegExp('/' + window.location.host + '/');
-      const newWindowLabel = "(opens in a new tab)";
-      const newWindowNoteId = "quarto-ext-newwindow-label";
-      // Links reference one hidden label through aria-describedby, so the
-      // announcement never changes their accessible name.
-      var describeNewWindow = (link) => {
-        if (!window.document.getElementById(newWindowNoteId)) {
-          var newWindowNote = window.document.createElement("span");
-          newWindowNote.id = newWindowNoteId;
-          newWindowNote.hidden = true;
-          newWindowNote.textContent = newWindowLabel;
-          window.document.body.appendChild(newWindowNote);
-        }
-        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
-        if (!describedBy.includes(newWindowNoteId)) {
-          describedBy.push(newWindowNoteId);
-          link.setAttribute("aria-describedby", describedBy.join(" "));
-        }
-      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-      window.quartoDecorateExternalLinks = function (root) {
-     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -852,70 +818,8 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
             if (link.getAttribute("rel") === null) {
               link.setAttribute("rel", "noopener");
             }
-            describeNewWindow(link);
-          if (!link.classList.contains('no-external-icon')) {
-          }
         }
       }
-      };
-      window.quartoDecorateExternalLinks(window.document);
-    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-    const hideOnEscAndFocusOut = {
-      name: 'hideOnEscAndFocusOut',
-      defaultValue: true,
-      fn(instance) {
-        const dismiss = () => {
-          // A show scheduled by the trigger delay would otherwise reopen it
-          instance.clearDelayTimeouts();
-          instance.hide();
-        };
-        const onKeyDown = (event) => {
-          if (event.key !== 'Escape') {
-            return;
-          }
-          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-          // except an open reveal.js slide menu, which Esc should close too.
-          // The menu handles keys only when its keyboard option is on.
-          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-            window.Reveal.getConfig().menu?.keyboard !== false;
-          if (!menuHandlesEsc) {
-            event.stopPropagation();
-          }
-          if (instance.popper.contains(window.document.activeElement)) {
-            // Disabled while refocusing so the focus trigger does not reopen it
-            instance.disable();
-            instance.reference.focus();
-            instance.enable();
-          }
-          dismiss();
-        };
-        const onFocusOut = (event) => {
-          const target = event.relatedTarget;
-          if (target && !instance.reference.contains(target) &&
-              !instance.popper.contains(target)) {
-            dismiss();
-          }
-        };
-        // On the trigger too: a click trigger (code-annotations: select) has no
-        // blur handling. Attached for the instance's lifetime so leaving the
-        // trigger also cancels a show still pending on the trigger delay.
-        instance.reference.addEventListener('focusout', onFocusOut);
-        return {
-          onShow() {
-            window.document.addEventListener('keydown', onKeyDown, true);
-            instance.popper.addEventListener('focusout', onFocusOut);
-          },
-          onHide() {
-            window.document.removeEventListener('keydown', onKeyDown, true);
-            instance.popper.removeEventListener('focusout', onFocusOut);
-          },
-          onDestroy() {
-            instance.reference.removeEventListener('focusout', onFocusOut);
-          },
-        };
-      },
-    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -929,7 +833,6 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
-        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1092,54 +995,44 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          // Each band is positioned against its own containing block, which is
-          // not the offsetParent of the lines, so place it from client rects.
-          const placeBand = (band, firstEl, lastEl, codeBlock) => {
-            const container = band.offsetParent;
-            if (container === null) {
-              return;
-            }
-            const containerRect = container.getBoundingClientRect();
-            // Reveal.js scales slides with a transform, so convert client
-            // pixels back to the CSS pixels of the container.
-            const scale = containerRect.height / container.offsetHeight || 1;
-            const firstRect = firstEl.getBoundingClientRect();
-            const lastRect = lastEl.getBoundingClientRect();
-            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
-            const height = (lastRect.bottom - firstRect.top) / scale;
-            band.style.top = top - 2 + "px";
-            band.style.height = height + 4 + "px";
-            if (codeBlock) {
-              // Without the copy button wrapper, the containing block is wider
-              // than the code block, so span the code block explicitly.
-              const blockRect = codeBlock.getBoundingClientRect();
-              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
-              band.style.width = blockRect.width / scale + "px";
-            }
-          };
+          let top = null;
+          let height = null;
+          let parent = null;
           if (lineIds.length > 0) {
-            const el = window.document.getElementById(lineIds[0]);
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const parent = el.parentElement.parentElement;
-            // cook up a div (if necessary) and position it
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
             }
-            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
             }
-            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1237,9 +1130,6 @@ labeled (training table): 149,964   unlabeled (scoring table): 350,036</code></p
       }
     }
   });
-  </script>
-  <script type="application/javascript">
-  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>  </div> <!-- /content --> 
   
 </body></html>

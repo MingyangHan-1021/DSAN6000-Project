@@ -1,23 +1,17 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
     <meta charset="utf-8">
-    <meta name="generator" content="quarto-1.11.9">
+    <meta name="generator" content="quarto-1.7.31">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
     <title>EDA Part C: Stream Overview and Temporal Behavior</title>
     <style>
-      /* Default styles provided by pandoc.
-      ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-      */
+      code{white-space: pre-wrap;}
       span.smallcaps{font-variant: small-caps;}
-      div.columns{display: flex; gap: 1.5em;}
-      div.column{flex: auto;}
-      @media screen {
-      div.columns{gap: min(4vw, 1.5em);}
-      div.column{overflow-x: auto;}
-      }
+      div.columns{display: flex; gap: min(4vw, 1.5em);}
+      div.column{flex: auto; overflow-x: auto;}
       div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
       ul.task-list{list-style: none;}
       ul.task-list li input[type="checkbox"] {
@@ -112,23 +106,18 @@
       }      
     </style>
 
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script>
     window.document.addEventListener("DOMContentLoaded", function () {
 
       var header = window.document.querySelector("#quarto-embed-header");
-      // Inside the site header, the site navigation offsets the content
-      // and manages headroom
-      const inSiteHeader = header.parentElement.id === "quarto-header";
-      if (!inSiteHeader) {
-        const titleBannerEl = window.document.querySelector("body > #title-block-header");
-        if (titleBannerEl) {
-          titleBannerEl.style.paddingTop = header.clientHeight + "px";
-        }
-        const contentEl = window.document.getElementById('quarto-content');
-        for (const child of contentEl.children) {
-          child.style.paddingTop = header.clientHeight + "px";
-          child.style.marginTop = "1em";
-        }
+      const titleBannerEl = window.document.querySelector("body > #title-block-header");
+      if (titleBannerEl) {
+        titleBannerEl.style.paddingTop = header.clientHeight + "px";
+      }
+      const contentEl = window.document.getElementById('quarto-content');
+      for (const child of contentEl.children) {
+        child.style.paddingTop = header.clientHeight + "px";
+        child.style.marginTop = "1em";
       }
 
       // Use the article root if the `back` call doesn't work. This isn't perfect
@@ -140,21 +129,19 @@
             // if location was not changed in 100 ms, then there is no history back
             if(currentUrl === window.location.href){              
                 // redirect to site root
-                window.location.href = "...html";
+                window.location.href = "../index.html";
             }
         }, 100);
       }
 
-      if (!inSiteHeader) {
-        const headroom = new window.Headroom(header, {
-          tolerance: 5,
-          onPin: function () {
-          },
-          onUnpin: function () {
-          },
-        });
-        headroom.init();
-      }
+      const headroom = new window.Headroom(header, {
+        tolerance: 5,
+        onPin: function () {
+        },
+        onUnpin: function () {
+        },
+      });
+      headroom.init();
     });
     </script>
 
@@ -163,31 +150,30 @@
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e1a5c8363afafaef2c763b6775fbf3ca.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-4f411e114d711e524ac8968afe1debc7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-36fdccf44042aabdbe491d587356457f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
-     <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>  
       </head>
 
-  <body class="quarto-notebook quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
-    <nav id="quarto-embed-header" class="headroom fixed-top bg-primary" aria-labelledby="quarto-embed-title">
-
-      <a href="...html" onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link"><i class="bi bi-caret-left"></i> Back to Article</a>
-      <h6 id="quarto-embed-title"><i class="bi bi-journal-code"></i> EDA Part C: Stream Overview and Temporal Behavior</h6>
+  <body class="quarto-notebook quarto-light">
+    <div id="quarto-embed-header" class="headroom fixed-top bg-primary">
+      
+      <a onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link" href=""><i class="bi bi-caret-left"></i> Back to Article</a>
+      <h6><i class="bi bi-journal-code"></i> EDA Part C: stream overview and temporal behavior</h6>
 
             <a href="../eda/eda_C.ipynb" class="btn btn-primary quarto-download-embed" download="eda_C.ipynb">Download Notebook</a>
-          </nav>
+          </div>
 
      <header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
@@ -216,7 +202,7 @@
     </div>  </div>
 </header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
 <div id="quarto-sidebar-toc-left" class="sidebar toc-left">
-  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+  <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
@@ -230,7 +216,7 @@
 </div>
 <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
 </div>
-<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">      
+<main class="content quarto-banner-title-block" id="quarto-document-content">      
 
        <div id="48c11816" class="cell markdown">
 <p><strong>Question:</strong> How do fraudulent and normal users differ in <em>when</em> and <em>how fast</em> they message the bank’s chatbot?</p>
@@ -270,7 +256,7 @@
 </table>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="f59e701c" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.dates <span class="im">as</span> mdates</span>
@@ -318,7 +304,7 @@
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> fn()</span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    timings[name] <span class="op">=</span> <span class="bu">round</span>(time.time() <span class="op">-</span> start, <span class="dv">2</span>)</span>
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>timings[name]<span class="sc">}</span><span class="ss"> s"</span>)</span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>WARNING: Using incubator modules: jdk.incubator.vector
 Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
@@ -331,7 +317,7 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [2]:</pre></div><div id="de25f9e9" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>msgs <span class="op">=</span> spark.read.option(<span class="st">"basePath"</span>, <span class="ss">f"</span><span class="sc">{</span>DATA_ROOT<span class="sc">}</span><span class="ss">/simulated/messages"</span>).parquet(<span class="ss">f"</span><span class="sc">{</span>DATA_ROOT<span class="sc">}</span><span class="ss">/simulated/messages"</span>)</span>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>msgs <span class="op">=</span> spark.read.option(<span class="st">"basePath"</span>, <span class="ss">f"</span><span class="sc">{</span>DATA_ROOT<span class="sc">}</span><span class="ss">/simulated/messages"</span>).parquet(<span class="ss">f"</span><span class="sc">{</span>DATA_ROOT<span class="sc">}</span><span class="ss">/simulated/messages"</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>users <span class="op">=</span> spark.read.parquet(<span class="ss">f"</span><span class="sc">{</span>DATA_ROOT<span class="sc">}</span><span class="ss">/simulated/users.parquet"</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Newer Spark reads received_ts as TIMESTAMP_NTZ; cast it to a plain timestamp (with the UTC session</span></span>
@@ -341,7 +327,7 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>msgs <span class="op">=</span> msgs.withColumn(<span class="st">"group"</span>, F.coalesce(F.col(<span class="st">"fraud_pattern"</span>), F.lit(<span class="st">"normal"</span>)))</span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>msgs.cache()</span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"partitions: </span><span class="sc">{</span>msgs<span class="sc">.</span>rdd<span class="sc">.</span>getNumPartitions()<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>msgs.printSchema()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>msgs.printSchema()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>                                                                                </code></pre>
 </div>
@@ -374,7 +360,7 @@ root
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [3]:</pre></div><div id="25824892" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>overview <span class="op">=</span> timed(<span class="st">"C1 overview"</span>, <span class="kw">lambda</span>: msgs.agg(</span>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>overview <span class="op">=</span> timed(<span class="st">"C1 overview"</span>, <span class="kw">lambda</span>: msgs.agg(</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    F.count(<span class="st">"*"</span>).alias(<span class="st">"messages"</span>),</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    F.countDistinct(<span class="st">"user_id"</span>).alias(<span class="st">"users"</span>),</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    F.countDistinct(<span class="st">"session_id"</span>).alias(<span class="st">"sessions"</span>),</span>
@@ -383,7 +369,7 @@ root
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    F.<span class="bu">min</span>(<span class="st">"received_ts"</span>).alias(<span class="st">"first_message"</span>),</span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    F.<span class="bu">max</span>(<span class="st">"received_ts"</span>).alias(<span class="st">"last_message"</span>),</span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>).toPandas())</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>overview.T.rename(columns<span class="op">=</span>{<span class="dv">0</span>: <span class="st">"value"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>overview.T.rename(columns<span class="op">=</span>{<span class="dv">0</span>: <span class="st">"value"</span>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>[Stage 5:&gt;                                                          (0 + 3) / 3]</code></pre>
 </div>
@@ -397,7 +383,7 @@ root
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -406,31 +392,31 @@ root
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">messages</th>
+<td data-quarto-table-cell-role="th">messages</td>
 <td>500000</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">users</th>
+<td data-quarto-table-cell-role="th">users</td>
 <td>10000</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">sessions</th>
+<td data-quarto-table-cell-role="th">sessions</td>
 <td>147056</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">label_coverage</th>
+<td data-quarto-table-cell-role="th">label_coverage</td>
 <td>0.2999</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">fraud_message_rate</th>
+<td data-quarto-table-cell-role="th">fraud_message_rate</td>
 <td>0.0128</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">first_message</th>
+<td data-quarto-table-cell-role="th">first_message</td>
 <td>2026-10-01 00:01:29</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">last_message</th>
+<td data-quarto-table-cell-role="th">last_message</td>
 <td>2026-10-31 23:56:43</td>
 </tr>
 </tbody>
@@ -440,7 +426,7 @@ root
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="ebb419d9" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Users and messages per persona. A fraud user's background messages are ordinary, so we count</span></span>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Users and messages per persona. A fraud user's background messages are ordinary, so we count</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the persona's users, all of their messages, and only the flagged burst messages separately.</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>persona <span class="op">=</span> timed(<span class="st">"C1 persona table"</span>, <span class="kw">lambda</span>: (</span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    users.groupBy(<span class="st">"persona"</span>).agg(</span>
@@ -454,7 +440,7 @@ root
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>persona[<span class="st">"msgs_per_user"</span>] <span class="op">=</span> (persona[<span class="st">"all_messages"</span>] <span class="op">/</span> persona[<span class="st">"users"</span>]).<span class="bu">round</span>(<span class="dv">1</span>)</span>
 <span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>persona <span class="op">=</span> persona.sort_values(<span class="st">"users"</span>, ascending<span class="op">=</span><span class="va">False</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>persona.to_csv(OUT_DIR <span class="op">/</span> <span class="st">"C1_persona_summary.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>persona</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>persona</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>C1 persona table: 0.73 s</code></pre>
 </div>
@@ -462,7 +448,7 @@ root
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -477,7 +463,7 @@ root
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">0</th>
+<td data-quarto-table-cell-role="th">0</td>
 <td>normal</td>
 <td>9200</td>
 <td>459043</td>
@@ -487,7 +473,7 @@ root
 <td>49.9</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">1</th>
+<td data-quarto-table-cell-role="th">1</td>
 <td>account_takeover</td>
 <td>215</td>
 <td>10504</td>
@@ -497,7 +483,7 @@ root
 <td>48.9</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2</th>
+<td data-quarto-table-cell-role="th">2</td>
 <td>card_testing</td>
 <td>174</td>
 <td>9578</td>
@@ -507,7 +493,7 @@ root
 <td>55.0</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">3</th>
+<td data-quarto-table-cell-role="th">3</td>
 <td>money_mule</td>
 <td>147</td>
 <td>7719</td>
@@ -517,7 +503,7 @@ root
 <td>52.5</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">4</th>
+<td data-quarto-table-cell-role="th">4</td>
 <td>location_anomaly</td>
 <td>143</td>
 <td>6886</td>
@@ -527,7 +513,7 @@ root
 <td>48.2</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">5</th>
+<td data-quarto-table-cell-role="th">5</td>
 <td>night_activity</td>
 <td>121</td>
 <td>6270</td>
@@ -543,7 +529,7 @@ root
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [5]:</pre></div><div id="89955bff" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> timed(<span class="st">"C1 daily"</span>, <span class="kw">lambda</span>: (</span>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> timed(<span class="st">"C1 daily"</span>, <span class="kw">lambda</span>: (</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    msgs.groupBy(F.to_date(<span class="st">"received_ts"</span>).alias(<span class="st">"day"</span>)).agg(</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>        F.count(<span class="st">"*"</span>).alias(<span class="st">"messages"</span>),</span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        F.avg(F.col(<span class="st">"is_fraud"</span>).cast(<span class="st">"int"</span>)).alias(<span class="st">"fraud_rate"</span>),</span>
@@ -593,7 +579,7 @@ root
 <span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"fraud users: </span><span class="sc">{</span>persona<span class="sc">.</span>loc[persona.persona <span class="op">!=</span> <span class="st">'normal'</span>, <span class="st">'users'</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> "</span></span>
 <span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"(</span><span class="sc">{</span>persona<span class="sc">.</span>loc[persona.persona <span class="op">!=</span> <span class="st">'normal'</span>, <span class="st">'share_of_users'</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.1%}</span><span class="ss">)"</span>)</span>
-<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"daily fraud rate: mean </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss">, min </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2%}</span><span class="ss">, max </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"daily fraud rate: mean </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span>mean()<span class="sc">:.2%}</span><span class="ss">, min </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2%}</span><span class="ss">, max </span><span class="sc">{</span>daily<span class="sc">.</span>fraud_rate<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2%}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>C1 daily: 1.19 s</code></pre>
 </div>
@@ -620,7 +606,7 @@ daily fraud rate: mean 1.28%, min 0.84%, max 2.11%</code></pre>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [6]:</pre></div><div id="cf3b72c1" class="cell" data-execution_count="6">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>heat <span class="op">=</span> timed(<span class="st">"C2 heatmap"</span>, <span class="kw">lambda</span>: (</span>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>heat <span class="op">=</span> timed(<span class="st">"C2 heatmap"</span>, <span class="kw">lambda</span>: (</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    msgs.withColumn(<span class="st">"kind"</span>, F.when(F.col(<span class="st">"is_fraud"</span>), <span class="st">"fraud"</span>).otherwise(<span class="st">"normal"</span>))</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    .groupBy(<span class="st">"kind"</span>, F.hour(<span class="st">"received_ts"</span>).alias(<span class="st">"hour"</span>), F.dayofweek(<span class="st">"received_ts"</span>).alias(<span class="st">"dow"</span>))</span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    .count().toPandas()</span>
@@ -657,7 +643,7 @@ daily fraud rate: mean 1.28%, min 0.84%, max 2.11%</code></pre>
 <span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>hourly <span class="op">=</span> heat.groupby([<span class="st">"kind"</span>, <span class="st">"hour"</span>])[<span class="st">"share"</span>].<span class="bu">sum</span>().unstack(<span class="dv">0</span>)</span>
 <span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a>night <span class="op">=</span> hourly.loc[<span class="dv">0</span>:<span class="dv">4</span>].<span class="bu">sum</span>()</span>
 <span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"share of messages between 00:00 and 05:00:"</span>)</span>
-<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((night <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">1</span>).astype(<span class="bu">str</span>) <span class="op">+</span> <span class="st">"%"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((night <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">1</span>).astype(<span class="bu">str</span>) <span class="op">+</span> <span class="st">"%"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>                                                                                </code></pre>
 </div>
@@ -680,7 +666,7 @@ dtype: object</code></pre>
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [7]:</pre></div><div id="1628fcef" class="cell" data-execution_count="7">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Hourly profile per fraud pattern, to show that only night_activity drives the night peak</span></span>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Hourly profile per fraud pattern, to show that only night_activity drives the night peak</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>hp <span class="op">=</span> timed(<span class="st">"C2 hourly by pattern"</span>, <span class="kw">lambda</span>: (</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    msgs.groupBy(<span class="st">"group"</span>, F.hour(<span class="st">"received_ts"</span>).alias(<span class="st">"hour"</span>)).count().toPandas()</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>))</span>
@@ -699,7 +685,7 @@ dtype: object</code></pre>
 <span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"C2b. Hourly profile by fraud pattern"</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
 <span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
 <span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>fig.savefig(FIG_DIR <span class="op">/</span> <span class="st">"C2b_hourly_by_pattern.png"</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
-<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>                                                                                </code></pre>
 </div>
@@ -726,7 +712,7 @@ dtype: object</code></pre>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [8]:</pre></div><div id="13b8c4b2" class="cell" data-execution_count="8">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> Window.partitionBy(<span class="st">"user_id"</span>).orderBy(<span class="st">"received_ts"</span>, <span class="st">"message_id"</span>)</span>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> Window.partitionBy(<span class="st">"user_id"</span>).orderBy(<span class="st">"received_ts"</span>, <span class="st">"message_id"</span>)</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>gaps <span class="op">=</span> (</span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    msgs.select(<span class="st">"user_id"</span>, <span class="st">"session_id"</span>, <span class="st">"message_id"</span>, <span class="st">"received_ts"</span>, <span class="st">"group"</span>)</span>
 <span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    .withColumn(<span class="st">"prev_ts"</span>, F.lag(<span class="st">"received_ts"</span>).over(w))</span>
@@ -746,7 +732,7 @@ dtype: object</code></pre>
 <span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>gap_summary[[<span class="st">"p10_s"</span>, <span class="st">"median_s"</span>, <span class="st">"p90_s"</span>]] <span class="op">=</span> pd.DataFrame(gap_summary[<span class="st">"q"</span>].tolist(), index<span class="op">=</span>gap_summary.index)</span>
 <span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>gap_summary <span class="op">=</span> gap_summary.drop(columns<span class="op">=</span><span class="st">"q"</span>).sort_values([<span class="st">"scope"</span>, <span class="st">"median_s"</span>])</span>
 <span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>gap_summary.to_csv(OUT_DIR <span class="op">/</span> <span class="st">"C3_gap_quantiles.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>gap_summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>gap_summary</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>[Stage 34:=================================================&gt;        (6 + 1) / 7]</code></pre>
 </div>
@@ -760,7 +746,7 @@ dtype: object</code></pre>
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -774,7 +760,7 @@ dtype: object</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">1</th>
+<td data-quarto-table-cell-role="th">1</td>
 <td>between_sessions</td>
 <td>location_anomaly</td>
 <td>143</td>
@@ -783,7 +769,7 @@ dtype: object</code></pre>
 <td>361004</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">4</th>
+<td data-quarto-table-cell-role="th">4</td>
 <td>between_sessions</td>
 <td>normal</td>
 <td>136301</td>
@@ -792,7 +778,7 @@ dtype: object</code></pre>
 <td>375544</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">6</th>
+<td data-quarto-table-cell-role="th">6</td>
 <td>between_sessions</td>
 <td>card_testing</td>
 <td>160</td>
@@ -801,7 +787,7 @@ dtype: object</code></pre>
 <td>433236</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">9</th>
+<td data-quarto-table-cell-role="th">9</td>
 <td>between_sessions</td>
 <td>night_activity</td>
 <td>110</td>
@@ -810,7 +796,7 @@ dtype: object</code></pre>
 <td>576190</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">10</th>
+<td data-quarto-table-cell-role="th">10</td>
 <td>between_sessions</td>
 <td>money_mule</td>
 <td>136</td>
@@ -819,7 +805,7 @@ dtype: object</code></pre>
 <td>445371</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">5</th>
+<td data-quarto-table-cell-role="th">5</td>
 <td>between_sessions</td>
 <td>account_takeover</td>
 <td>206</td>
@@ -828,7 +814,7 @@ dtype: object</code></pre>
 <td>505092</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">2</th>
+<td data-quarto-table-cell-role="th">2</td>
 <td>within_session</td>
 <td>card_testing</td>
 <td>1802</td>
@@ -837,7 +823,7 @@ dtype: object</code></pre>
 <td>227</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">11</th>
+<td data-quarto-table-cell-role="th">11</td>
 <td>within_session</td>
 <td>normal</td>
 <td>347327</td>
@@ -846,7 +832,7 @@ dtype: object</code></pre>
 <td>431</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">7</th>
+<td data-quarto-table-cell-role="th">7</td>
 <td>within_session</td>
 <td>account_takeover</td>
 <td>1061</td>
@@ -855,7 +841,7 @@ dtype: object</code></pre>
 <td>511</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">8</th>
+<td data-quarto-table-cell-role="th">8</td>
 <td>within_session</td>
 <td>location_anomaly</td>
 <td>629</td>
@@ -864,7 +850,7 @@ dtype: object</code></pre>
 <td>1186</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">3</th>
+<td data-quarto-table-cell-role="th">3</td>
 <td>within_session</td>
 <td>night_activity</td>
 <td>958</td>
@@ -873,7 +859,7 @@ dtype: object</code></pre>
 <td>1796</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">0</th>
+<td data-quarto-table-cell-role="th">0</td>
 <td>within_session</td>
 <td>money_mule</td>
 <td>1167</td>
@@ -888,7 +874,7 @@ dtype: object</code></pre>
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [9]:</pre></div><div id="4e51cfd1" class="cell" data-execution_count="9">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Log-binned histogram computed in Spark, so the full set of gaps never leaves the cluster</span></span>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Log-binned histogram computed in Spark, so the full set of gaps never leaves the cluster</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>edges <span class="op">=</span> np.logspace(<span class="dv">0</span>, np.log10(<span class="dv">31</span> <span class="op">*</span> <span class="dv">24</span> <span class="op">*</span> <span class="dv">3600</span>), <span class="dv">60</span>)          <span class="co"># 1 second to 31 days</span></span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>bucket_expr <span class="op">=</span> F.floor(F.log10(F.greatest(F.col(<span class="st">"gap_s"</span>), F.lit(<span class="dv">1</span>))) <span class="op">/</span> np.log10(edges[<span class="dv">1</span>] <span class="op">/</span> edges[<span class="dv">0</span>]))</span>
 <span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>hist <span class="op">=</span> timed(<span class="st">"C3 gap histogram"</span>, <span class="kw">lambda</span>: (</span>
@@ -927,7 +913,7 @@ dtype: object</code></pre>
 <span id="cb26-37"><a href="#cb26-37" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"C3. Messaging speed: time between consecutive messages"</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
 <span id="cb26-38"><a href="#cb26-38" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
 <span id="cb26-39"><a href="#cb26-39" aria-hidden="true" tabindex="-1"></a>fig.savefig(FIG_DIR <span class="op">/</span> <span class="st">"C3_message_gaps.png"</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
-<span id="cb26-40"><a href="#cb26-40" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb26-40"><a href="#cb26-40" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>                                                                                </code></pre>
 </div>
@@ -954,7 +940,7 @@ dtype: object</code></pre>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [10]:</pre></div><div id="9bb106ca" class="cell" data-execution_count="10">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>sessions <span class="op">=</span> timed(<span class="st">"C4 sessions"</span>, <span class="kw">lambda</span>: (</span>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>sessions <span class="op">=</span> timed(<span class="st">"C4 sessions"</span>, <span class="kw">lambda</span>: (</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    msgs.groupBy(<span class="st">"session_id"</span>).agg(</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>        F.first(<span class="st">"group"</span>).alias(<span class="st">"group"</span>),</span>
 <span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>        F.count(<span class="st">"*"</span>).alias(<span class="st">"n_messages"</span>),</span>
@@ -971,7 +957,7 @@ dtype: object</code></pre>
 <span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>    p90_minutes<span class="op">=</span>(<span class="st">"duration_min"</span>, <span class="kw">lambda</span> x: x.quantile(<span class="fl">0.9</span>)),</span>
 <span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>).<span class="bu">round</span>(<span class="dv">1</span>).reindex([<span class="st">"normal"</span>] <span class="op">+</span> PATTERNS)</span>
 <span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>sess_summary.to_csv(OUT_DIR <span class="op">/</span> <span class="st">"C4_session_summary.csv"</span>)</span>
-<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>sess_summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>sess_summary</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>                                                                                </code></pre>
 </div>
@@ -982,7 +968,7 @@ dtype: object</code></pre>
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -1003,7 +989,7 @@ dtype: object</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">normal</th>
+<td data-quarto-table-cell-role="th">normal</td>
 <td>146256</td>
 <td>3.0</td>
 <td>5</td>
@@ -1011,7 +997,7 @@ dtype: object</code></pre>
 <td>14.8</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">account_takeover</th>
+<td data-quarto-table-cell-role="th">account_takeover</td>
 <td>215</td>
 <td>6.0</td>
 <td>8</td>
@@ -1019,7 +1005,7 @@ dtype: object</code></pre>
 <td>29.0</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">money_mule</th>
+<td data-quarto-table-cell-role="th">money_mule</td>
 <td>147</td>
 <td>9.0</td>
 <td>12</td>
@@ -1027,7 +1013,7 @@ dtype: object</code></pre>
 <td>305.3</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">card_testing</th>
+<td data-quarto-table-cell-role="th">card_testing</td>
 <td>174</td>
 <td>11.0</td>
 <td>15</td>
@@ -1035,7 +1021,7 @@ dtype: object</code></pre>
 <td>24.4</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">location_anomaly</th>
+<td data-quarto-table-cell-role="th">location_anomaly</td>
 <td>143</td>
 <td>5.0</td>
 <td>8</td>
@@ -1043,7 +1029,7 @@ dtype: object</code></pre>
 <td>61.8</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">night_activity</th>
+<td data-quarto-table-cell-role="th">night_activity</td>
 <td>121</td>
 <td>9.0</td>
 <td>12</td>
@@ -1057,7 +1043,7 @@ dtype: object</code></pre>
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [11]:</pre></div><div id="962cdd4b" class="cell" data-execution_count="11">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">15</span>, <span class="fl">4.6</span>), gridspec_kw<span class="op">=</span>{<span class="st">"width_ratios"</span>: [<span class="fl">1.3</span>, <span class="dv">1</span>]})</span>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">15</span>, <span class="fl">4.6</span>), gridspec_kw<span class="op">=</span>{<span class="st">"width_ratios"</span>: [<span class="fl">1.3</span>, <span class="dv">1</span>]})</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="co"># (a) size vs duration; normal sessions are sampled so fraud bursts stay visible</span></span>
 <span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> axes[<span class="dv">0</span>]</span>
@@ -1092,7 +1078,7 @@ dtype: object</code></pre>
 <span id="cb32-33"><a href="#cb32-33" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"C4. Ordinary sessions vs fraud bursts"</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
 <span id="cb32-34"><a href="#cb32-34" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
 <span id="cb32-35"><a href="#cb32-35" aria-hidden="true" tabindex="-1"></a>fig.savefig(FIG_DIR <span class="op">/</span> <span class="st">"C4_sessions.png"</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
-<span id="cb32-36"><a href="#cb32-36" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb32-36"><a href="#cb32-36" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div class="">
 <figure class="figure">
@@ -1118,13 +1104,13 @@ dtype: object</code></pre>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [12]:</pre></div><div id="a6a164ed" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Spark job timings, reused in the Spark cluster 1-pager (compare local vs cluster)</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>pd.Series(timings, name<span class="op">=</span><span class="st">"seconds"</span>).to_frame()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Spark job timings, reused in the Spark cluster 1-pager (compare local vs cluster)</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>pd.Series(timings, name<span class="op">=</span><span class="st">"seconds"</span>).to_frame()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="12">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -1133,35 +1119,35 @@ dtype: object</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">C1 overview</th>
+<td data-quarto-table-cell-role="th">C1 overview</td>
 <td>8.16</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">C1 persona table</th>
+<td data-quarto-table-cell-role="th">C1 persona table</td>
 <td>0.73</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">C1 daily</th>
+<td data-quarto-table-cell-role="th">C1 daily</td>
 <td>1.19</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">C2 heatmap</th>
+<td data-quarto-table-cell-role="th">C2 heatmap</td>
 <td>1.10</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">C2 hourly by pattern</th>
+<td data-quarto-table-cell-role="th">C2 hourly by pattern</td>
 <td>0.74</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">C3 gap quantiles</th>
+<td data-quarto-table-cell-role="th">C3 gap quantiles</td>
 <td>3.28</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">C3 gap histogram</th>
+<td data-quarto-table-cell-role="th">C3 gap histogram</td>
 <td>1.44</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">C4 sessions</th>
+<td data-quarto-table-cell-role="th">C4 sessions</td>
 <td>3.14</td>
 </tr>
 </tbody>
@@ -1171,8 +1157,8 @@ dtype: object</code></pre>
 </div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [13]:</pre></div><div id="322f7c62" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>msgs.unpersist()</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>spark.stop()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>msgs.unpersist()</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>spark.stop()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div></div>
      </main>
 <!-- /main column -->  <script id="quarto-html-after-body" type="application/javascript">
@@ -1226,14 +1212,13 @@ dtype: object</code></pre>
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-      const outerScaffold = trigger.parentElement.cloneNode(true);
-      const codeEl = outerScaffold.querySelector('code');
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
         }
-      }
-      return codeEl.innerText;
+        return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
@@ -1249,30 +1234,11 @@ dtype: object</code></pre>
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
         var filterRegex = new RegExp('/' + window.location.host + '/');
-      const newWindowLabel = "(opens in a new tab)";
-      const newWindowNoteId = "quarto-ext-newwindow-label";
-      // Links reference one hidden label through aria-describedby, so the
-      // announcement never changes their accessible name.
-      var describeNewWindow = (link) => {
-        if (!window.document.getElementById(newWindowNoteId)) {
-          var newWindowNote = window.document.createElement("span");
-          newWindowNote.id = newWindowNoteId;
-          newWindowNote.hidden = true;
-          newWindowNote.textContent = newWindowLabel;
-          window.document.body.appendChild(newWindowNote);
-        }
-        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
-        if (!describedBy.includes(newWindowNoteId)) {
-          describedBy.push(newWindowNoteId);
-          link.setAttribute("aria-describedby", describedBy.join(" "));
-        }
-      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-      window.quartoDecorateExternalLinks = function (root) {
-     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1286,70 +1252,8 @@ dtype: object</code></pre>
             if (link.getAttribute("rel") === null) {
               link.setAttribute("rel", "noopener");
             }
-            describeNewWindow(link);
-          if (!link.classList.contains('no-external-icon')) {
-          }
         }
       }
-      };
-      window.quartoDecorateExternalLinks(window.document);
-    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-    const hideOnEscAndFocusOut = {
-      name: 'hideOnEscAndFocusOut',
-      defaultValue: true,
-      fn(instance) {
-        const dismiss = () => {
-          // A show scheduled by the trigger delay would otherwise reopen it
-          instance.clearDelayTimeouts();
-          instance.hide();
-        };
-        const onKeyDown = (event) => {
-          if (event.key !== 'Escape') {
-            return;
-          }
-          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-          // except an open reveal.js slide menu, which Esc should close too.
-          // The menu handles keys only when its keyboard option is on.
-          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-            window.Reveal.getConfig().menu?.keyboard !== false;
-          if (!menuHandlesEsc) {
-            event.stopPropagation();
-          }
-          if (instance.popper.contains(window.document.activeElement)) {
-            // Disabled while refocusing so the focus trigger does not reopen it
-            instance.disable();
-            instance.reference.focus();
-            instance.enable();
-          }
-          dismiss();
-        };
-        const onFocusOut = (event) => {
-          const target = event.relatedTarget;
-          if (target && !instance.reference.contains(target) &&
-              !instance.popper.contains(target)) {
-            dismiss();
-          }
-        };
-        // On the trigger too: a click trigger (code-annotations: select) has no
-        // blur handling. Attached for the instance's lifetime so leaving the
-        // trigger also cancels a show still pending on the trigger delay.
-        instance.reference.addEventListener('focusout', onFocusOut);
-        return {
-          onShow() {
-            window.document.addEventListener('keydown', onKeyDown, true);
-            instance.popper.addEventListener('focusout', onFocusOut);
-          },
-          onHide() {
-            window.document.removeEventListener('keydown', onKeyDown, true);
-            instance.popper.removeEventListener('focusout', onFocusOut);
-          },
-          onDestroy() {
-            instance.reference.removeEventListener('focusout', onFocusOut);
-          },
-        };
-      },
-    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1363,7 +1267,6 @@ dtype: object</code></pre>
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
-        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1526,54 +1429,44 @@ dtype: object</code></pre>
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          // Each band is positioned against its own containing block, which is
-          // not the offsetParent of the lines, so place it from client rects.
-          const placeBand = (band, firstEl, lastEl, codeBlock) => {
-            const container = band.offsetParent;
-            if (container === null) {
-              return;
-            }
-            const containerRect = container.getBoundingClientRect();
-            // Reveal.js scales slides with a transform, so convert client
-            // pixels back to the CSS pixels of the container.
-            const scale = containerRect.height / container.offsetHeight || 1;
-            const firstRect = firstEl.getBoundingClientRect();
-            const lastRect = lastEl.getBoundingClientRect();
-            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
-            const height = (lastRect.bottom - firstRect.top) / scale;
-            band.style.top = top - 2 + "px";
-            band.style.height = height + 4 + "px";
-            if (codeBlock) {
-              // Without the copy button wrapper, the containing block is wider
-              // than the code block, so span the code block explicitly.
-              const blockRect = codeBlock.getBoundingClientRect();
-              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
-              band.style.width = blockRect.width / scale + "px";
-            }
-          };
+          let top = null;
+          let height = null;
+          let parent = null;
           if (lineIds.length > 0) {
-            const el = window.document.getElementById(lineIds[0]);
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const parent = el.parentElement.parentElement;
-            // cook up a div (if necessary) and position it
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
             }
-            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
             }
-            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1671,9 +1564,6 @@ dtype: object</code></pre>
       }
     }
   });
-  </script>
-  <script type="application/javascript">
-  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>  </div> <!-- /content -->  <script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
 (function() {
   let previousOnload = window.onload;
