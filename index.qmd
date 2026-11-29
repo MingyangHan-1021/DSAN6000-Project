@@ -21,10 +21,10 @@ abstract: |
   of messages automatically at 95.1% accuracy. A separate cluster run
   processes 50 million simulated messages from one million users. Exploratory
   analysis shows overlapping intent language and distinct simulated session
-  patterns. A local user-held-out prototype raises PR-AUC for simulated fraud
-  from 0.111 to 0.596 when behavior features are added. That comparison is
-  scikit-learn on the development stream, not yet a Spark result, and the
-  labels come from the simulator.
+  patterns. On held-out users of the development stream, adding behavior features
+  raises PR-AUC for simulated fraud from 0.111 to 0.596 with scikit-learn
+  and from 0.102 to 0.535 with Spark MLlib. The labels come from the
+  simulator, not from confirmed bank fraud.
 ---
 
 # Introduction and Background {#sec-introduction}
@@ -386,8 +386,16 @@ The numbers below come from the local scikit-learn prototype (`src/ml/run.py`).
 tokenization, term-frequency features, IDF weighting, scaling of the behavior
 features, and logistic regression. It uses the same user split and also picks
 the cutoff on validation users, but its text features differ from the
-scikit-learn vectorizer. We have not run the Spark version yet, so this report
-has no results from it.
+scikit-learn vectorizer. We ran the Spark version on the same development stream and the same user split.
+With regularization matched to the scikit-learn default (`regParam` = 3×10⁻⁶,
+1,000 iterations, no internal standardization), Spark reaches a PR-AUC of 0.102
+for text only and 0.535 for text plus behavior, against 0.111 and 0.596 for
+scikit-learn. The Spark run reproduces the main result, a roughly fivefold gain
+from behavior features. The remaining gap comes from the text features: the
+scikit-learn vectorizer uses a higher minimum document frequency, sublinear term
+frequency, and L2 row normalization. Spark's default `regParam` of 0.01 is about
+3,000 times stronger than the scikit-learn default and lowers the
+text-plus-behavior PR-AUC to 0.458.
 
 | Model | Precision | Recall | F1 | PR-AUC | Threshold |
 |---|---:|---:|---:|---:|---:|
@@ -448,18 +456,32 @@ cutoffs, so the trade-off is real but it is not a uniform gain.
 
 ## Intent classification
 
-| Model | Test messages | Accuracy | Weighted F1 |
-|---|---|---|---|
-| scikit-learn TF-IDF + logistic regression | 3,080 | 89.06% | 89.08% |
-| Spark MLlib TF-IDF + logistic regression | 3,080 | 84.45% | 84.49% |
-| MiniLM embeddings + Chroma retrieval (top-1) | 3,080 | 91.53% | — |
+| Model | Training messages | Test messages | Accuracy | Weighted F1 |
+|---|---|---|---|---|
+| scikit-learn TF-IDF + logistic regression | 10,003 | 3,080 | 89.06% | 89.08% |
+| Spark MLlib TF-IDF + logistic regression | 10,003 | 3,080 | 84.45% | 84.49% |
+| Spark MLlib, course expanded data | 1,149,876 | 3,076 | 73.34% | 73.47% |
+| MiniLM embeddings + Chroma retrieval (top-1) | 10,003 | 3,080 | 91.53% | — |
 
-Source: `eda/output/b1_metrics.json`, `spark/output/intent_test_metrics.csv`, and
-`nlp/output/retrieval_metrics.json`. The Spark result additionally reports 85.17%
-weighted precision and 84.45% weighted recall. Differences in pipeline settings
-prevent attributing the score gap to distributed processing alone. Retrieval needs
-no training; its top-3 accuracy is 97.40%, and with a 0.83 similarity cutoff it
-routes 83% of messages automatically at 95.1% accuracy (@sec-nlp-retrieval).
+Source: `eda/output/b1_metrics.json`, `spark/output/intent_test_metrics.csv`,
+`spark/output/intent_expanded_metrics.csv`, and `nlp/output/retrieval_metrics.json`.
+The Spark result additionally reports 85.17% weighted precision and 84.45% weighted
+recall. Differences in pipeline settings prevent attributing the score gap to
+distributed processing alone. Retrieval needs no training; its top-3 accuracy is
+97.40%, and with a 0.83 similarity cutoff it routes 83% of messages automatically
+at 95.1% accuracy (@sec-nlp-retrieval).
+
+Training the same Spark pipeline on the course's expanded Banking77 data lowered
+accuracy on the original test sentences from 84.40% to 73.34%. Before training we
+excluded the 3,076 original test rows and removed 22,718 synthetic rows that
+embedded one of six test sentences verbatim. The synthetic messages wrap a short
+request in template phrases such as "I have a question" and "How can I get this
+resolved?", while the test sentences are short and direct. The two models each fit
+their own style: on a 1% sample of the synthetic rows, the original-data model
+reaches 57.8%, and the expanded model, which saw those rows in training, reaches
+100%. Fitting on 1.15 million messages took 29 minutes in local Spark against 48
+seconds for 10,000, so the larger set adds cost without improving accuracy on real
+customer wording.
 
 ## Unlabeled stream scoring
 
@@ -533,9 +555,9 @@ over sentence embeddings does better without any training: 91.5% top-1 against
 vector store can also abstain and hand uncertain messages to a person. The routing
 and keyword analyses identify overlap between ordinary and fraud-relevant wording.
 Spark processes the larger simulated stream and extracts compact behavioral
-summaries. On the development stream, a local user-held-out prototype finds that
-arrival-time behavior raises PR-AUC for simulated `is_fraud` from 0.111 to 0.596.
-The Spark version of that comparison has not been run. The lift copies the
+summaries. On held-out users of the development stream, arrival-time behavior raises
+PR-AUC for simulated `is_fraud` from 0.111 to 0.596 in scikit-learn and from
+0.102 to 0.535 in Spark MLlib. The lift copies the
 simulator. It does not measure confirmed bank fraud.
 
 ## Limitations and validity
@@ -559,16 +581,14 @@ intent is mapped to its nearest neighbor.
 
 ## Future work
 
-Three steps remain before the final manuscript. First, we will run the text-only
-and text-plus-behavior fraud comparison in Spark MLlib with `spark/ml_run.py` on the
-cluster, reading the regenerated full stream from
-`s3a://dsan6000-banking77-mh/banking77/`, and replace the scikit-learn table only
-after that run. The algorithm does not change with the size of the data, and new
-cutoffs will still be chosen on the validation users. Second, we will score the full
-stream's unlabeled messages with the Spark intent classifier and tune its
-regularization with cross-validation. Third, we will substitute the course's
-synthetic Banking77 messages once they are released, as new unlabeled traffic for
-intent matching and as additional wording for the simulator. None of these steps
+Two steps remain before the final manuscript. First, we will run the Spark fraud
+comparison in `spark/ml_run.py` on the cluster against the regenerated full stream
+in `s3a://dsan6000-banking77-mh/banking77/`. The development-stream run already
+reproduces the main result; the full-stream run tests whether it holds with one
+million users. New cutoffs will still be chosen on the validation users. Second,
+we will score the full stream's unlabeled messages with the Spark intent
+classifier trained on the original Banking77 sentences, since the expanded
+synthetic data lowered accuracy on real customer wording. None of these steps
 turns taxonomy risk or simulated `is_fraud` into confirmed bank fraud.
 
 ## Conclusion
@@ -578,9 +598,9 @@ text and behavioral EDA, intent classifiers, an embedding vector store for inten
 matching, and S3/Spark processing of 50 million messages. The Spark intent model
 reaches 84.45% accuracy on the held-out Banking77 test split, and vector-store
 retrieval reaches 91.5% top-1, routing 83% of messages automatically at 95.1%
-accuracy. The local fraud prototype, on 2,000 held-out users, raises PR-AUC from
-0.111 to 0.596 when behavior features are added. That second number is
-simulated-label recovery from scikit-learn, not yet a Spark result.
+accuracy. On 2,000 held-out users, behavior features raise fraud PR-AUC from 0.111 to 0.596
+in scikit-learn and from 0.102 to 0.535 in Spark MLlib. Both numbers measure
+recovery of simulated labels, not confirmed bank fraud.
 
 # References {.unnumbered #sec-references}
 

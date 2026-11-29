@@ -1,0 +1,3 @@
+model,train_rows,test_rows,fit_seconds,accuracy,f1,weightedPrecision,weightedRecall
+orig_train only,9993,3076,48.0,0.844,0.8444,0.8511,0.844
+orig_train + synthetic,1149876,3076,1720.1,0.7334,0.7347,0.7434,0.7334

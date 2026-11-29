@@ -1,0 +1,186 @@
+{
+  "note": "Intent metrics are Banking77 label accuracy on the official test split. Fraud metrics recover simulated is_fraud on held-out users. They are not confirmed bank fraud.",
+  "intent": {
+    "stack": "spark_mllib",
+    "split": "banking77 official split",
+    "n_train": 10003,
+    "n_test": 3080,
+    "accuracy": 0.8444805194805195,
+    "weighted_f1": 0.8449229237370607,
+    "f1_metric": "Spark MulticlassClassificationEvaluator metricName=f1, which is weighted F1"
+  },
+  "fraud": {
+    "stack": "spark_mllib",
+    "target": "is_fraud",
+    "seed": 7,
+    "n_users": {
+      "fit": 6400,
+      "val": 1600,
+      "test": 2000
+    },
+    "n_messages": {
+      "fit": 319511,
+      "val": 80478,
+      "test": 100011
+    },
+    "fraud_count": {
+      "fit": 4054,
+      "val": 1099,
+      "test": 1264
+    },
+    "fraud_rate": {
+      "fit": 0.01268813906250489,
+      "val": 0.01365590596187778,
+      "test": 0.012638609752927178
+    },
+    "models": {
+      "text_only": {
+        "features": "tfidf",
+        "threshold": 0.9069668475637572,
+        "precision": 0.13171118751653002,
+        "recall": 0.3939873417721519,
+        "f1": 0.19742319127849356,
+        "pr_auc": 0.10226109207863762,
+        "tp": 498,
+        "fp": 3283,
+        "fn": 766,
+        "tn": 95464,
+        "n_flagged": 3781,
+        "n_fraud": 1264,
+        "at_threshold_0_5": {
+          "precision": 0.06808337845154304,
+          "recall": 0.7958860759493671,
+          "f1": 0.12543640897755612
+        },
+        "recall_by_pattern": {
+          "account_takeover": {
+            "n_fraud": 215,
+            "n_detected": 62,
+            "recall": 0.28837209302325584
+          },
+          "money_mule": {
+            "n_fraud": 186,
+            "n_detected": 98,
+            "recall": 0.5268817204301075
+          },
+          "card_testing": {
+            "n_fraud": 410,
+            "n_detected": 242,
+            "recall": 0.5902439024390244
+          },
+          "location_anomaly": {
+            "n_fraud": 179,
+            "n_detected": 45,
+            "recall": 0.25139664804469275
+          },
+          "night_activity": {
+            "n_fraud": 274,
+            "n_detected": 51,
+            "recall": 0.18613138686131386
+          }
+        },
+        "recall_by_pattern_at_0_5": {
+          "account_takeover": {
+            "n_fraud": 215,
+            "n_detected": 142,
+            "recall": 0.6604651162790698
+          },
+          "money_mule": {
+            "n_fraud": 186,
+            "n_detected": 156,
+            "recall": 0.8387096774193549
+          },
+          "card_testing": {
+            "n_fraud": 410,
+            "n_detected": 386,
+            "recall": 0.9414634146341463
+          },
+          "location_anomaly": {
+            "n_fraud": 179,
+            "n_detected": 119,
+            "recall": 0.664804469273743
+          },
+          "night_activity": {
+            "n_fraud": 274,
+            "n_detected": 203,
+            "recall": 0.7408759124087592
+          }
+        }
+      },
+      "text_behavior": {
+        "features": "tfidf+behavior",
+        "threshold": 0.9942678410441279,
+        "precision": 0.6328125,
+        "recall": 0.4485759493670886,
+        "f1": 0.525,
+        "pr_auc": 0.5347412561702094,
+        "tp": 567,
+        "fp": 329,
+        "fn": 697,
+        "tn": 98418,
+        "n_flagged": 896,
+        "n_fraud": 1264,
+        "at_threshold_0_5": {
+          "precision": 0.16369747899159665,
+          "recall": 0.7705696202531646,
+          "f1": 0.27003049625727754
+        },
+        "recall_by_pattern": {
+          "account_takeover": {
+            "n_fraud": 215,
+            "n_detected": 6,
+            "recall": 0.027906976744186046
+          },
+          "money_mule": {
+            "n_fraud": 186,
+            "n_detected": 128,
+            "recall": 0.6881720430107527
+          },
+          "card_testing": {
+            "n_fraud": 410,
+            "n_detected": 187,
+            "recall": 0.4560975609756098
+          },
+          "location_anomaly": {
+            "n_fraud": 179,
+            "n_detected": 80,
+            "recall": 0.44692737430167595
+          },
+          "night_activity": {
+            "n_fraud": 274,
+            "n_detected": 166,
+            "recall": 0.6058394160583942
+          }
+        },
+        "recall_by_pattern_at_0_5": {
+          "account_takeover": {
+            "n_fraud": 215,
+            "n_detected": 108,
+            "recall": 0.5023255813953489
+          },
+          "money_mule": {
+            "n_fraud": 186,
+            "n_detected": 173,
+            "recall": 0.9301075268817204
+          },
+          "card_testing": {
+            "n_fraud": 410,
+            "n_detected": 358,
+            "recall": 0.8731707317073171
+          },
+          "location_anomaly": {
+            "n_fraud": 179,
+            "n_detected": 119,
+            "recall": 0.664804469273743
+          },
+          "night_activity": {
+            "n_fraud": 274,
+            "n_detected": 216,
+            "recall": 0.7883211678832117
+          }
+        }
+      }
+    },
+    "threshold_rule": "Each model picks the threshold that maximizes F1 on validation users. recall_by_pattern uses that threshold. recall_by_pattern_at_0_5 uses 0.5 for both models. pr_auc does not use a threshold."
+  }
+}
