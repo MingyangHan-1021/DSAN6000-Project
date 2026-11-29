@@ -30,3 +30,4 @@ __pycache__/
 
 # Local EDA tables left from an earlier run. Not part of the shared data.
 /data/eda/
+/data/external/
