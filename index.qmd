@@ -14,15 +14,17 @@ abstract: |
   process cleans the text, builds an intent catalog, and stores date-partitioned
   Parquet data for processing in Amazon S3 and Apache Spark. We use natural
   language processing and machine learning to classify message intent and
-  investigate text and behavior signals for fraud detection. The completed
-  experiments achieve 89.06% intent accuracy with a scikit-learn model and
-  84.45% with a Spark MLlib model on the held-out Banking77 test split. A
-  separate cluster run processes 50 million simulated messages from one
-  million users. Exploratory analysis shows overlapping intent language and
-  distinct simulated session patterns. A local user-held-out prototype
-  raises PR-AUC for simulated fraud from 0.111 to 0.596 when behavior
-  features are added. That comparison is scikit-learn on the development
-  stream, not yet a Spark result, and the labels come from the simulator.
+  investigate text and behavior signals for fraud detection. On the held-out
+  Banking77 test split, supervised intent models reach 89.06% accuracy with
+  scikit-learn and 84.45% with Spark MLlib, while retrieval from an embedding
+  vector store reaches 91.53% top-1 accuracy without training and routes 83%
+  of messages automatically at 95.1% accuracy. A separate cluster run
+  processes 50 million simulated messages from one million users. Exploratory
+  analysis shows overlapping intent language and distinct simulated session
+  patterns. A local user-held-out prototype raises PR-AUC for simulated fraud
+  from 0.111 to 0.596 when behavior features are added. That comparison is
+  scikit-learn on the development stream, not yet a Spark result, and the
+  labels come from the simulator.
 ---
 
 # Introduction and Background {#sec-introduction}
@@ -111,33 +113,56 @@ The ETL implementation is in `src/data/prepare_banking77.py` and
 
 ## End-to-end architecture
 
+```{mermaid}
+%%| label: fig-architecture
+%%| fig-cap: "End-to-end architecture. Blue boxes are the S3 data lake and Spark cluster that process the 50-million-message stream; orange boxes are the intent and fraud models."
+%%{init: {"themeVariables": {"fontSize": "18px"}}}%%
+flowchart TB
+  A["Banking77<br/>train / test"] --> B["Preparation<br/>clean + intent catalog"]
+  B --> C["Simulator<br/>users, sessions, fraud"]
+  C --> D[("S3 data lake<br/>date-partitioned Parquet")]
+  D --> E["Spark cluster<br/>compaction, windows, sessions"]
+  B --> F["Intent models<br/>TF-IDF + logistic regression"]
+  B --> G["Vector store<br/>MiniLM + Chroma"]
+  C --> H["Fraud models<br/>text + behavior"]
+  E --> I["Summary tables<br/>and figures"]
+  F --> I
+  G --> I
+  H --> I
+  I --> J["Quarto manuscript"]
+  classDef cloud fill:#e8f0fb,stroke:#2c4f7c,stroke-width:1.5px;
+  classDef model fill:#fdf3e7,stroke:#c77d2e,stroke-width:1.5px;
+  class D,E cloud;
+  class F,G,H model;
+```
+
+@fig-architecture shows how the stages connect, and @tbl-architecture lists the
+input, processing, and output of each one.
+
 | Stage | Input | Processing | Output |
 |---|---|---|---|
 | Preparation | Banking77 train/test files | Validate, clean, attach intent taxonomy | Clean messages and intent catalog |
 | Simulation | Training sentences and configuration | Generate users, sessions, locations, fraud bursts | Date-partitioned message stream |
 | Cluster analytics | Parquet data in S3 | Spark compaction, aggregations, windows, session grouping | Compacted messages and summaries |
 | Intent modeling | Clean train/test splits and unlabeled stream | TF-IDF and logistic regression | Intent predictions and test metrics |
+| Intent retrieval | Training sentences and unseen messages | MiniLM embeddings in a Chroma vector store, nearest-neighbor search | Ranked intents with similarity scores |
+| Fraud modeling | Development stream split by user | TF-IDF text features plus behavioral features, logistic regression | Fraud scores, cutoffs, and per-pattern recall |
 | Reporting | Small saved tables and figures | Interpret and present results | HTML manuscript |
 
-The saved cluster analytics run and local intent-model run are separate execution
-paths. Full-stream distributed fraud-model training is not demonstrated.
+: Pipeline stages from raw data to the manuscript. {#tbl-architecture tbl-colwidths="[16,24,34,26]"}
+
+The saved cluster analytics run and the local intent, retrieval, and fraud-model
+runs are separate execution paths. Full-stream distributed fraud-model training
+is not demonstrated.
 
 ## Cluster configuration
 
 The cluster notebook runs from an EC2 master using a three-worker standalone
-Spark cluster[@zaharia2016spark]. Its recorded default parallelism is six cores. Configuration sets
+Spark cluster [@zaharia2016spark]. Its recorded default parallelism is six cores. Configuration sets
 48 SQL shuffle partitions, 4 GB executor memory, 2 GB driver memory, and the
 Hadoop AWS package for S3 access.
 
 ![Saved Spark executor view from the cluster run.](spark/screenshots/executors.png){#fig-executors}
-
-## Partitioning and intermediate tables
-
-The full stream initially contains 18,250 Parquet files. Repartitioning by date
-and rewriting the stream produces 365 files, with an assertion checking that the
-50-million-row count is unchanged. Per-user `lag` windows calculate message gaps;
-session grouping produces message counts, durations, and city counts. Only small
-aggregate tables are collected into pandas for reporting.
 
 {{< include _spark_cluster.qmd >}}
 
@@ -168,7 +193,9 @@ same intent. This cautions against interpreting visual separation as a detector.
 ![Semantic map of Banking77 messages, using sentence embeddings and UMAP.](figures/A_umap.png){#fig-semantic-map}
 
 Median message lengths are 46 characters for low risk, 50 for medium risk, and
-45 for high risk. Length alone provides little descriptive separation.
+45 for high risk. Length alone provides little descriptive separation (@fig-length-risk).
+
+![Message length by assigned risk level in the Banking77 catalog.](figures/A_length_by_risk.png){#fig-length-risk}
 
 ## Text features and intent confusion
 
@@ -176,6 +203,8 @@ Part B fits a TF-IDF/logistic-regression intent baseline and examines its errors
 Its held-out accuracy is 89.06%. Among 880 test messages assigned fraud-relevant
 intents, the analysis reports 56 routed to ordinary servicing categories. This
 is taxonomy-based routing error, not a count of confirmed fraud cases missed.
+
+![The most confused intent pairs and the fraud-relevant messages routed to ordinary servicing intents.](figures/B_confusion_pairs_leakage.png){#fig-confusion-pairs}
 
 ![Intent confusion and taxonomy-based routing analysis.](figures/B_confusion_heatmap.png){#fig-confusion}
 
@@ -192,20 +221,31 @@ than generic time-pressure language.
 
 ## Temporal and session behavior
 
-Parts C and D visualize the development stream. Their patterns reflect the
-simulation rules. Ordinary sessions typically contain three messages and last
-six minutes. Development-stream card-testing sessions have a median of eleven
-messages over seventeen minutes; money-mule sessions span much longer intervals.
-These are descriptive contrasts rather than measured predictive performance.
+Parts C and D visualize the development stream (@fig-stream-overview). Their
+patterns reflect the simulation rules. Ordinary sessions typically contain three
+messages and last six minutes. Development-stream card-testing sessions have a
+median of eleven messages over seventeen minutes; money-mule sessions span much
+longer intervals. These are descriptive contrasts rather than measured
+predictive performance.
+
+![Overview of the development stream: flagged messages by fraud pattern, daily volume and fraud rate, and manual intent-label coverage.](figures/C1_overview.png){#fig-stream-overview}
 
 ![Development-stream activity by hour and weekday.](figures/C2_hour_weekday.png){#fig-hour-weekday}
+
+![Hourly activity profile by simulated fraud pattern. Only night activity accounts for the peak between 00:00 and 05:00.](figures/C2b_hourly_by_pattern.png){#fig-hourly-pattern}
+
+The overnight peak comes almost entirely from the night-activity pattern
+(@fig-hourly-pattern).
 
 ![Development-stream session size and duration.](figures/C4_sessions.png){#fig-sessions}
 
 The full-stream Spark analysis supports similar descriptive comparisons. Its
 median within-session message gap is 115 seconds for ordinary messages,
 64 seconds for card testing, and 143 seconds for account takeover. Message speed
-therefore does not isolate every simulated fraud pattern.
+therefore does not isolate every simulated fraud pattern (@fig-message-gaps).
+
+![Time between consecutive messages within a session in the development stream: distribution on a log scale (left) and median with the 10th to 90th percentile range (right). The full-stream medians in the text follow the same ordering.](figures/C3_message_gaps.png){#fig-message-gaps}
+
 
 ## Intent sequences and geography
 
@@ -255,7 +295,7 @@ UMAP [@mcinnes2018umap] uses cosine distance, fifteen neighbors, minimum distanc
 0.1, and random seed 7 for visualization. These embeddings support EDA; they have
 not been evaluated as features in the planned fraud comparison.
 
-## Intent matching with a vector store
+## Intent matching with a vector store {#sec-nlp-retrieval}
 
 Every message is embedded with `all-MiniLM-L6-v2` into a normalized 384-dimensional
 vector and stored in a persistent Chroma collection using cosine distance. The
@@ -264,16 +304,16 @@ never indexed; we query them as if they had arrived without a label and take the
 ten nearest neighbors, summing cosine similarity per intent to rank the candidates.
 
 Retrieval needs no training and reaches 91.5% top-1 and 97.4% top-3 accuracy on the
-held-out split, against 89.06% for the supervised TF-IDF baseline. Because every
+held-out split, against 89.1% for the supervised TF-IDF baseline. Because every
 answer carries a similarity score, the store can also abstain. At a 0.83 cosine
 cutoff, 83% of the test messages are routed automatically at 95.1% accuracy and the
-remaining 17% go to a person (Figure N1). The weakest intents are the transfer
+remaining 17% go to a person (@fig-retrieval-coverage). The weakest intents are the transfer
 language that Part B also found difficult: `pending_transfer` (67.5%) and
 `declined_transfer` (70.0%).
 
 ![Retrieval accuracy against the share of messages routed automatically. The dashed line is the supervised TF-IDF baseline; the dotted line marks 95% accuracy.](figures/N1_retrieval_coverage.png){#fig-retrieval-coverage}
 
-New wording is where retrieval helps most (Figure N2). The vignette's "Zimbabwe
+New wording is where retrieval helps most (@fig-new-phrasings). The vignette's "Zimbabwe
 gold" case is a currency that never appears in Banking77, yet the nearest intents
 are `exchange_via_app` (0.62) and `fiat_currency_support`, that is, the foreign
 exchange queue, without sharing a keyword with the catalog. Off-topic text scores
@@ -354,8 +394,7 @@ has no results from it.
 | Text only | 0.134 | 0.381 | 0.199 | 0.111 | 0.888 |
 | Text + behavior | 0.663 | 0.491 | 0.564 | 0.596 | 0.979 |
 
-PR-AUC does not depend on the cutoff. On the same test users, adding behavior
-raises it from 0.111 to 0.596. At the F1 cutoff, the text-plus-behavior model
+PR-AUC does not depend on the cutoff. On the same test users, adding behavior raises it from 0.111 to 0.596 (@fig-fraud-pr). At the F1 cutoff, the text-plus-behavior model
 flags 935 messages: 620 true positives and 315 false positives. It misses 644
 fraud messages.
 
@@ -397,9 +436,9 @@ help with account takeover, which looks like a short daytime session from home.
 
 ![Recall within each simulated fraud pattern at the validation F1 cutoff (left) and at a fixed 0.5 cutoff (right).](figures/M2_recall_by_pattern.png){#fig-fraud-patterns}
 
-The F1 cutoff tells a sharper story than the fixed 0.5 table (Figure M2). At its
-own cutoff the text-plus-behavior model misses almost every account-takeover
-message, 3% against 23% for text alone, while at 0.5 the same model still catches
+The F1 cutoff tells a sharper story than the fixed 0.5 table (@fig-fraud-patterns). At its
+own cutoff the text-plus-behavior model catches only 3% of account-takeover
+messages, against 23% for text alone, while at 0.5 the same model still catches
 67%. Most of the gap is a threshold effect: the behavior model's best F1 sits at a
 much higher score, and account takeover is the pattern whose scores sit lowest.
 Behavior still helps money mule, location anomaly and night activity at both
@@ -410,14 +449,17 @@ cutoffs, so the trade-off is real but it is not a uniform gain.
 ## Intent classification
 
 | Model | Test messages | Accuracy | Weighted F1 |
-|---|---:|---:|---:|
+|---|---|---|---|
 | scikit-learn TF-IDF + logistic regression | 3,080 | 89.06% | 89.08% |
 | Spark MLlib TF-IDF + logistic regression | 3,080 | 84.45% | 84.49% |
+| MiniLM embeddings + Chroma retrieval (top-1) | 3,080 | 91.53% | — |
 
-Source: `eda/output/b1_metrics.json` and `spark/output/intent_test_metrics.csv`.
-The Spark result additionally reports 85.17% weighted precision and 84.45%
-weighted recall. Differences in pipeline settings prevent attributing the score
-gap to distributed processing alone.
+Source: `eda/output/b1_metrics.json`, `spark/output/intent_test_metrics.csv`, and
+`nlp/output/retrieval_metrics.json`. The Spark result additionally reports 85.17%
+weighted precision and 84.45% weighted recall. Differences in pipeline settings
+prevent attributing the score gap to distributed processing alone. Retrieval needs
+no training; its top-3 accuracy is 97.40%, and with a 0.83 similarity cutoff it
+routes 83% of messages automatically at 95.1% accuracy (@sec-nlp-retrieval).
 
 ## Unlabeled stream scoring
 
@@ -485,45 +527,60 @@ full-stream cluster intent inference, or measured single-machine memory failure.
 
 ## What the current results establish
 
-Text models classify Banking77 intent with useful held-out accuracy, while the
-routing and keyword analyses identify overlap between ordinary and fraud-relevant
-wording. Spark processes the larger simulated stream and extracts compact
-behavioral summaries. On the development stream, a local user-held-out
-prototype finds that arrival-time behavior raises PR-AUC for simulated
-`is_fraud` from 0.111 to 0.596. The Spark version of that comparison has not
-been run. The lift copies the simulator. It does not measure confirmed bank
-fraud.
+Text models classify Banking77 intent with useful held-out accuracy, and retrieval
+over sentence embeddings does better without any training: 91.5% top-1 against
+89.1% for supervised TF-IDF. Because each match carries a similarity score, the
+vector store can also abstain and hand uncertain messages to a person. The routing
+and keyword analyses identify overlap between ordinary and fraud-relevant wording.
+Spark processes the larger simulated stream and extracts compact behavioral
+summaries. On the development stream, a local user-held-out prototype finds that
+arrival-time behavior raises PR-AUC for simulated `is_fraud` from 0.111 to 0.596.
+The Spark version of that comparison has not been run. The lift copies the
+simulator. It does not measure confirmed bank fraud.
 
 ## Limitations and validity
 
 Fraud labels are assigned by generator rules. Learning those rules successfully
-would not demonstrate performance on real bank fraud. User histories, cities,
-and times are synthetic; city-center distances are not verified impossible
-travel. Repeated source sentences limit linguistic diversity. The user split
-blocks session leakage, but a sentence shown to a training user can still
-appear for a test user. Taxonomy-assigned
-risk differs from simulated message-level fraud, and false-alert rates measured
-against one definition should not be described using the other.
+would not demonstrate performance on real bank fraud. User histories, cities, and
+times are synthetic; city-center distances are not verified impossible travel.
+Repeated source sentences limit linguistic diversity. The user split blocks session
+leakage, but a sentence shown to a training user can still appear for a test user.
+Taxonomy-assigned risk differs from simulated message-level fraud, and false-alert
+rates measured against one definition should not be described using the other.
 
 Some background-volume differences and time-window restrictions could provide
-artificial model shortcuts. The development EDA and full-scale analytics also
-cover different date windows and populations; their numbers should not be mixed.
+artificial model shortcuts. The development EDA and full-scale analytics also cover
+different date windows and populations; their numbers should not be mixed.
 Probability confidence is not calibrated, and the review threshold has not been
-validated against review capacity or monetary costs.
+validated against review capacity or monetary costs. The same holds for the 0.83
+retrieval cutoff, which was chosen on Banking77 and must be re-checked on new data.
+Retrieval can only return intents already in the collection, so a genuinely new
+intent is mapped to its nearest neighbor.
 
 ## Future work
 
-Three steps remain before the final manuscript. First, we will run the text-only and text-plus-behavior fraud comparison in Spark MLlib with spark/ml_run.py on the cluster, reading the regenerated full stream from s3a://dsan6000-banking77-mh/banking77/, and replace the scikit-learn table only after that run. The algorithm does not change with the size of the data, and new cutoffs will still be chosen on the validation users. Second, we will score the full stream's unlabeled messages with the Spark intent classifier and tune its regularization with cross-validation. Third, we will substitute the course's synthetic Banking77 messages once they are released, as new unlabeled traffic for intent matching and as additional wording for the simulator. None of these steps turns taxonomy risk or simulated is_fraud into confirmed bank fraud.
+Three steps remain before the final manuscript. First, we will run the text-only
+and text-plus-behavior fraud comparison in Spark MLlib with `spark/ml_run.py` on the
+cluster, reading the regenerated full stream from
+`s3a://dsan6000-banking77-mh/banking77/`, and replace the scikit-learn table only
+after that run. The algorithm does not change with the size of the data, and new
+cutoffs will still be chosen on the validation users. Second, we will score the full
+stream's unlabeled messages with the Spark intent classifier and tune its
+regularization with cross-validation. Third, we will substitute the course's
+synthetic Banking77 messages once they are released, as new unlabeled traffic for
+intent matching and as additional wording for the simulator. None of these steps
+turns taxonomy risk or simulated `is_fraud` into confirmed bank fraud.
 
 ## Conclusion
 
-The project has implemented data cleaning, a reproducible simulated message
-stream, text and behavioral EDA, intent classifiers, and S3/Spark processing of
-50 million messages. The Spark intent model reaches 84.45% accuracy on the
-held-out Banking77 test split. The local fraud prototype, on 2,000 held-out
-users, raises PR-AUC from 0.111 to 0.596 when behavior features are added.
-That second number is simulated-label recovery from scikit-learn, not yet a
-Spark result.
+The project has implemented data cleaning, a reproducible simulated message stream,
+text and behavioral EDA, intent classifiers, an embedding vector store for intent
+matching, and S3/Spark processing of 50 million messages. The Spark intent model
+reaches 84.45% accuracy on the held-out Banking77 test split, and vector-store
+retrieval reaches 91.5% top-1, routing 83% of messages automatically at 95.1%
+accuracy. The local fraud prototype, on 2,000 held-out users, raises PR-AUC from
+0.111 to 0.596 when behavior features are added. That second number is
+simulated-label recovery from scikit-learn, not yet a Spark result.
 
 # References {.unnumbered #sec-references}
 
