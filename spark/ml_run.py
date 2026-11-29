@@ -22,7 +22,19 @@ Cluster path, only after the bucket exists:
 
     ON_CLUSTER=1 S3_BUCKET=your-bucket S3_PREFIX=banking77 python spark/ml_run.py
 
-No AWS keys are read here. SPARK_DRIVER_MEMORY defaults to 6g.
+Optional environment variables:
+
+    FRAUD_REG_PARAM       fraud logistic regression regParam (default 0.01;
+                          3e-6 matches scikit-learn C=1 on the dev stream)
+    FRAUD_MAX_ITER        fraud logistic regression maxIter (default 100)
+    FRAUD_STANDARDIZE     1 or 0, Spark's internal feature standardization (default 1)
+    FRAUD_USER_FRACTION   keep this share of users, chosen by a hash of user_id
+                          before any feature is built (default 1, all users)
+    SPARK_DRIVER_MEMORY   default 6g
+    SPARK_EXECUTOR_MEMORY cluster only, default 5g
+    ML_OUTPUT             output file name inside ml/output (default spark_metrics.json)
+
+No AWS keys are read here.
 """
 
 from __future__ import annotations
@@ -51,7 +63,8 @@ from src.ml.fraud import (
 
 EXPECTED_INTENT = {"train": 10003, "test": 3080}
 EXPECTED_USERS = {"fit": 6400, "val": 1600, "test": 2000}
-OUTPUT_PATH = ROOT / "ml" / "output" / "spark_metrics.json"
+OUTPUT_PATH = ROOT / "ml" / "output" / os.environ.get("ML_OUTPUT", "spark_metrics.json")
+USER_FRACTION = float(os.environ.get("FRAUD_USER_FRACTION", "1"))
 
 
 def _paths() -> tuple[str, str, str, str]:
@@ -99,10 +112,14 @@ def _session(master: str):
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.shuffle.partitions", partitions)
         .config("spark.driver.memory", memory)
+        .config("spark.driver.maxResultSize", "2g")
         .config("spark.sql.execution.arrow.pyspark.enabled", "true")
     )
     if master != "local[*]":
-        builder = builder.config("spark.jars.packages", "org.apache.hadoop:hadoop-aws:3.5.0")
+        builder = (
+            builder.config("spark.jars.packages", "org.apache.hadoop:hadoop-aws:3.5.0")
+            .config("spark.executor.memory", os.environ.get("SPARK_EXECUTOR_MEMORY", "5g"))
+        )
     spark = builder.getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     print(f"master: {master} | cores: {spark.sparkContext.defaultParallelism} | driver: {memory}")
@@ -136,7 +153,7 @@ def _text_stages():
 def _timed(name: str, fn):
     start = time.time()
     out = fn()
-    print(f"{name}: {time.time() - start:.1f} s")
+    print(f"{name}: {time.time() - start:.1f} s", flush=True)
     return out
 
 
@@ -200,8 +217,13 @@ def _haversine_km(lat1, lon1, lat2, lon2):
 
 
 def _with_behavior(spark, messages_path: str, users_path: str):
-    """Causal behavior on the full stream. The intent id column is not read."""
+    """Causal behavior on the stream. The intent id column is not read.
 
+    The result is persisted once, because the user split and both models read it
+    several times and the window functions would otherwise be recomputed from S3.
+    """
+
+    from pyspark import StorageLevel
     from pyspark.sql import Window
     from pyspark.sql import functions as F
 
@@ -209,6 +231,12 @@ def _with_behavior(spark, messages_path: str, users_path: str):
         "message_id", "received_ts", "text", "user_id", "session_id", "lat", "lon", "is_fraud", "fraud_pattern"
     )
     users = spark.read.parquet(users_path).select("user_id", "home_lat", "home_lon")
+    if USER_FRACTION < 1.0:
+        keep = int(round(USER_FRACTION * 1000))
+        in_sample = (F.abs(F.xxhash64(F.col("user_id").cast("long"))) % 1000) < keep
+        messages = messages.where(in_sample)
+        users = users.where(in_sample)
+        print(f"user sample: {keep}/1000 of users by xxhash64(user_id)")
     if messages.groupBy("message_id").count().where(F.col("count") > 1).limit(1).count():
         raise SystemExit("message_id is not unique")
 
@@ -242,6 +270,9 @@ def _with_behavior(spark, messages_path: str, users_path: str):
     missing = [name for name in BEHAVIOR_COLUMNS if name not in featured.columns]
     if missing:
         raise SystemExit(f"behavior columns were not created: {missing}")
+    featured = featured.persist(StorageLevel.MEMORY_AND_DISK)
+    n_rows = _timed("behavior features", featured.count)
+    print(f"behavior rows: {n_rows}", flush=True)
     return featured
 
 
@@ -324,7 +355,9 @@ def run_fraud(spark, messages_path: str, users_path: str) -> dict:
     from pyspark.ml.feature import StandardScaler, VectorAssembler
     from pyspark.sql import functions as F
 
-    featured, user_counts = _attach_split(spark, _with_behavior(spark, messages_path, users_path))
+    started = time.time()
+    behavior = _with_behavior(spark, messages_path, users_path)
+    featured, user_counts = _attach_split(spark, behavior)
     totals = {
         row.part: (int(row.n), int(row.n_fraud))
         for row in featured.groupBy("part").agg(
@@ -334,7 +367,8 @@ def run_fraud(spark, messages_path: str, users_path: str) -> dict:
     }
     print(
         "fraud messages: "
-        + " ".join(f"{name}={totals[name][0]} fraud={totals[name][1]}" for name in ("fit", "val", "test"))
+        + " ".join(f"{name}={totals[name][0]} fraud={totals[name][1]}" for name in ("fit", "val", "test")),
+        flush=True,
     )
     for name in ("fit", "val", "test"):
         n_rows, n_fraud = totals[name]
@@ -351,16 +385,21 @@ def run_fraud(spark, messages_path: str, users_path: str) -> dict:
         transformed = text_model.transform(weighted.where(F.col("part") == name)).select(*keep)
         parts[name] = transformed.persist(StorageLevel.MEMORY_AND_DISK)
         parts[name].count()
+    behavior.unpersist()
 
+    reg_param = float(os.environ.get("FRAUD_REG_PARAM", "0.01"))
+    max_iter = int(os.environ.get("FRAUD_MAX_ITER", "100"))
+    standardize = os.environ.get("FRAUD_STANDARDIZE", "1") == "1"
+    print(f"fraud classifier: regParam={reg_param} maxIter={max_iter} standardization={standardize}", flush=True)
     classifier = _logistic_regression(
         "binomial",
         featuresCol="features",
         labelCol="fraud_label",
         weightCol="weight",
-        maxIter=int(os.environ.get("FRAUD_MAX_ITER", "100")),
-        standardization=os.environ.get("FRAUD_STANDARDIZE", "1") == "1",
-        regParam=float(os.environ.get("FRAUD_REG_PARAM", "0.01")),
+        maxIter=max_iter,
+        regParam=reg_param,
         elasticNetParam=0.0,
+        standardization=standardize,
     )
     text_only = Pipeline(stages=[
         VectorAssembler(inputCols=["uni_tfidf", "bi_tfidf"], outputCol="features"),
@@ -375,16 +414,20 @@ def run_fraud(spark, messages_path: str, users_path: str) -> dict:
     ])
 
     models = {}
+    fit_seconds = {}
     for name, pipeline, features in (
         ("text_only", text_only, "tfidf"),
         ("text_behavior", text_behavior, "tfidf+behavior"),
     ):
+        start = time.time()
         fitted = _timed(name, lambda pipeline=pipeline: pipeline.fit(parts["fit"]))
+        fit_seconds[name] = round(time.time() - start, 1)
         metrics = _fraud_metrics(fitted, parts["val"], parts["test"])
         models[name] = {"features": features, **metrics}
         print(
             f"{name} precision={metrics['precision']:.3f} recall={metrics['recall']:.3f} "
-            f"f1={metrics['f1']:.3f} pr_auc={metrics['pr_auc']:.3f} threshold={metrics['threshold']:.3f}"
+            f"f1={metrics['f1']:.3f} pr_auc={metrics['pr_auc']:.3f} threshold={metrics['threshold']:.3f}",
+            flush=True,
         )
 
     for frame in parts.values():
@@ -393,10 +436,14 @@ def run_fraud(spark, messages_path: str, users_path: str) -> dict:
         "stack": "spark_mllib",
         "target": "is_fraud",
         "seed": 7,
+        "user_fraction": USER_FRACTION,
+        "classifier": {"regParam": reg_param, "maxIter": max_iter, "standardization": standardize},
         "n_users": user_counts,
         "n_messages": {name: totals[name][0] for name in ("fit", "val", "test")},
         "fraud_count": {name: totals[name][1] for name in ("fit", "val", "test")},
         "fraud_rate": {name: totals[name][1] / totals[name][0] for name in ("fit", "val", "test")},
+        "fit_seconds": fit_seconds,
+        "total_seconds": round(time.time() - started, 1),
         "models": models,
         "threshold_rule": (
             "Each model picks the threshold that maximizes F1 on validation users. "
@@ -421,7 +468,9 @@ def main() -> None:
             "Intent metrics are Banking77 label accuracy on the official test split. "
             "Fraud metrics recover simulated is_fraud on held-out users. "
             "They are not confirmed bank fraud."
-        )
+        ),
+        "master": master,
+        "messages_path": messages_path,
     }
     try:
         if not args.fraud_only:
