@@ -31,3 +31,6 @@ __pycache__/
 # Local EDA tables left from an earlier run. Not part of the shared data.
 /data/eda/
 /data/external/
+index.*.ipynb
+/site_libs/
+/spark.pdf

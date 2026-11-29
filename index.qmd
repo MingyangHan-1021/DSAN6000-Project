@@ -581,16 +581,15 @@ intent is mapped to its nearest neighbor.
 
 ## Future work
 
-Three steps remain before the final manuscript. First, we will run the Spark
-fraud comparison in `spark/ml_run.py` on the cluster against the regenerated full
-stream in `s3a://dsan6000-banking77-mh/banking77/`. The development-stream run
-already reproduces the main result; the full-stream run tests whether it holds
-with one million users. New cutoffs will still be chosen on the validation users.
-Second, we will train the Spark intent classifier on the course's expanded
-Banking77 data, about 1.15 million labeled messages after removing every row that
-embeds a test sentence, and score it on the original test split. Third, we will
-score the full stream's unlabeled messages with that classifier. None of these
-steps turns taxonomy risk or simulated `is_fraud` into confirmed bank fraud.
+Two steps remain before the final manuscript. First, we will run the Spark fraud
+comparison in `spark/ml_run.py` on the cluster against the regenerated full stream
+in `s3a://dsan6000-banking77-mh/banking77/`. The development-stream run already
+reproduces the main result; the full-stream run tests whether it holds with one
+million users. New cutoffs will still be chosen on the validation users. Second,
+we will score the full stream's unlabeled messages with the Spark intent
+classifier trained on the original Banking77 sentences, since the expanded
+synthetic data lowered accuracy on real customer wording. None of these steps
+turns taxonomy risk or simulated `is_fraud` into confirmed bank fraud.
 
 ## Conclusion
 
