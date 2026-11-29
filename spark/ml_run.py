@@ -357,8 +357,9 @@ def run_fraud(spark, messages_path: str, users_path: str) -> dict:
         featuresCol="features",
         labelCol="fraud_label",
         weightCol="weight",
-        maxIter=100,
-        regParam=0.01,
+        maxIter=int(os.environ.get("FRAUD_MAX_ITER", "100")),
+        standardization=os.environ.get("FRAUD_STANDARDIZE", "1") == "1",
+        regParam=float(os.environ.get("FRAUD_REG_PARAM", "0.01")),
         elasticNetParam=0.0,
     )
     text_only = Pipeline(stages=[
