@@ -20,6 +20,7 @@ manuscript:
       title: "Spark MLlib intent classifier"
 
 bibliography: references.bib
+csl: ieee.csl
 
 format:
   html:
