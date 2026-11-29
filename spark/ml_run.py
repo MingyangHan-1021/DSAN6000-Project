@@ -237,6 +237,8 @@ def _with_behavior(spark, messages_path: str, users_path: str):
         messages = messages.where(in_sample)
         users = users.where(in_sample)
         print(f"user sample: {keep}/1000 of users by xxhash64(user_id)")
+        messages = messages.persist(StorageLevel.MEMORY_AND_DISK)
+        print(f"sampled messages: {messages.count()}", flush=True)
     if messages.groupBy("message_id").count().where(F.col("count") > 1).limit(1).count():
         raise SystemExit("message_id is not unique")
 
