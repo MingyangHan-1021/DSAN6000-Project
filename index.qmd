@@ -50,12 +50,16 @@ The source is [PolyAI's Banking77 dataset](https://huggingface.co/datasets/PolyA
 [course final-project framework](https://jjacobs.me/dsan6000/final-project/)
 [@dsan6000final]. Banking77 is an intent-classification dataset, not a collection
 of verified fraud cases. We distinguish three labels throughout the report:
+
 - **Intent:** the customer request category supplied by Banking77.
-- **Assigned risk and fraud type:** our intent-level taxonomy for organizing review queues.
-- **Simulated fraud:** the message-level `is_fraud` flag assigned by the stream generator.
+- **Assigned risk and fraud type:** our intent-level taxonomy for organizing
+  review queues.
+- **Simulated fraud:** the message-level `is_fraud` flag assigned by the stream
+  generator.
 
 An intent such as an unrecognized card payment can be relevant to fraud review
 without proving that its author is committing fraud.
+
 
 # Data Sources and Pipeline {#sec-data}
 
@@ -116,23 +120,21 @@ The ETL implementation is in `src/data/prepare_banking77.py` and
 ```{mermaid}
 %%| label: fig-architecture
 %%| fig-cap: "End-to-end architecture. Blue boxes are the S3 data lake and Spark cluster that process the 50-million-message stream; orange boxes are the intent and fraud models."
-%%{init: {"themeVariables": {"fontSize": "18px"}}}%%
+%%| fig-width: 6.5
+%%{init: {"themeVariables": {"fontSize": "16px"}}}%%
 flowchart TB
-  A["Banking77<br/>train / test"] --> B["Preparation<br/>clean + intent catalog"]
-  B --> C["Simulator<br/>users, sessions, fraud"]
-  C --> D[("S3 data lake<br/>date-partitioned Parquet")]
-  D --> E["Spark cluster<br/>compaction, windows, sessions"]
-  B --> F["Intent models<br/>TF-IDF + logistic regression"]
-  B --> G["Vector store<br/>MiniLM + Chroma"]
+  A["Banking77 train / test<br/>clean + intent catalog"] --> C["Simulator<br/>users, sessions, fraud"]
+  A --> F["Intent models<br/>TF-IDF + logistic regression"]
+  A --> G["Vector store<br/>MiniLM + Chroma"]
+  C --> D[("S3 data lake + Spark cluster<br/>compaction, windows, sessions")]
   C --> H["Fraud models<br/>text + behavior"]
-  E --> I["Summary tables<br/>and figures"]
+  D --> I["Summary tables and figures<br/>Quarto manuscript"]
   F --> I
   G --> I
   H --> I
-  I --> J["Quarto manuscript"]
   classDef cloud fill:#e8f0fb,stroke:#2c4f7c,stroke-width:1.5px;
   classDef model fill:#fdf3e7,stroke:#c77d2e,stroke-width:1.5px;
-  class D,E cloud;
+  class D cloud;
   class F,G,H model;
 ```
 
