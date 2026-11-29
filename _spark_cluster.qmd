@@ -1,6 +1,6 @@
-### Running Spark on the full stream {#sec-spark-run}
+## Running Spark on the full stream {#sec-spark-run}
 
-We generated the full stream directly on the EC2 master node, so the data never passed through a laptop. Generation took about 60 minutes on one core, and `aws s3 sync` uploaded the 18,250 files (2.74 GB) to our public bucket `s3a://dsan6000-banking77-mh/banking77/` in about 3 minutes. Each node has 7.6 GB of RAM, so the stream is not processed in memory on a single machine. The same notebook code that produced the development-stream EDA ran on the cluster after changing only the Spark master address and the data path.
+We generated the full stream directly on the EC2 master node, so the data never passed through a laptop. Generation took about 60 minutes on one core, and `aws s3 sync` uploaded the 18,250 files (2.74 GB) to our public bucket `s3a://dsan6000-banking77-mh/banking77/` in about 3 minutes. Each node has 7.6 GB of RAM, so the stream is not processed in memory on a single machine. The same notebook code that produced the development-stream EDA ran on the cluster after changing only the Spark master address and the data path. An assertion checks that compaction preserves the 50-million-row count, and only small aggregate tables are collected into pandas for reporting.
 
 ![Spark master UI during the full-stream run: three workers and six cores in use.](spark/screenshots/master_ui_running.png){#fig-master-ui width=85%}
 
@@ -8,11 +8,13 @@ The simulator writes one small file per chunk per day. Counting the raw stream r
 
 ![Spark jobs before and after compaction: 589 tasks for the raw count, 22 tasks for the compacted count.](spark/screenshots/jobs_compacted_count.png){#fig-compaction width=95%}
 
-The per-user window function was the most demanding step. Its physical plan reads only the six required columns from S3, skipping the text column, and inserts an `Exchange hashpartitioning(user_id)` before sorting each user's messages by time; the shuffle moved 777 MiB across the workers (@fig-window). Over the whole run the three workers completed 1,403 tasks with no failures, split almost evenly.
+![Stages of the compaction job: 3.8 GiB shuffled across the workers and 1.27 GB written back to S3 as one file per day.](spark/screenshots/stages_compaction.png){#fig-compaction-stages width=95%}
+
+The per-user window function was the most demanding step. Its physical plan reads only the six required columns from S3, skipping the text column, and inserts an `Exchange hashpartitioning(user_id)` before sorting each user's messages by time; the shuffle moved 777 MiB across the workers (@fig-window). Over the whole run the three workers completed 1,403 tasks with no failures, split almost evenly (@fig-executors).
 
 ![Stages of the window function: 777 MiB of shuffle write and read, grouping each user's messages on one executor.](spark/screenshots/stages_window_function.png){#fig-window width=95%}
 
-### Practical issues {#sec-spark-issues}
+## Practical issues {#sec-spark-issues}
 
 - **S3 commits.** After every task finished, writing the compacted files took several more minutes, because S3 has no atomic rename and the committer copies each file into place.
 - **Environment.** The EC2 image had no `pip`, the notebook editor did not detect the virtual environment until it was registered as a Jupyter kernel, and PySpark 4.3 required pinning `pandas<3`.
