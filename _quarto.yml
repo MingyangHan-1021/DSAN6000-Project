@@ -25,7 +25,14 @@ csl: ieee.csl
 format:
   html:
     theme: cosmo
-    fontsize: 1.1em
+    fontsize: 20px
+    linestretch: 1.7
+    css: report.css
+    grid:
+      body-width: 960px
+      sidebar-width: 240px
+      margin-width: 220px
+      gutter-width: 1.75rem
     toc: true
     toc-depth: 3
     number-sections: true
