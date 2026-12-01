@@ -18,6 +18,8 @@ manuscript:
       title: "Spark cluster run (full stream)"
     - notebook: spark/intent_classifier.ipynb
       title: "Spark MLlib intent classifier"
+    - notebook: spark/intent_classifier_expanded.ipynb
+      title: "Spark MLlib intent classifier on the expanded Banking77 data"
 
 bibliography: references.bib
 csl: ieee.csl

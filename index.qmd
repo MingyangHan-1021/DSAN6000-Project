@@ -6,6 +6,8 @@ author:
   - name: Yuhua Pang
   - name: Zhaoyang Dong
   - name: Wenhao Zhou
+date: 2026-12-07
+date-format: long
 abstract: |
   This project aims to detect fraud messages in conversations with a bank
   chatbot. We use the Banking77 dataset from PolyAI, which contains 13,083
@@ -21,10 +23,12 @@ abstract: |
   of messages automatically at 95.1% accuracy. A separate cluster run
   processes 50 million simulated messages from one million users. Exploratory
   analysis shows overlapping intent language and distinct simulated session
-  patterns. On held-out users of the development stream, adding behavior features
-  raises PR-AUC for simulated fraud from 0.111 to 0.596 with scikit-learn
-  and from 0.102 to 0.535 with Spark MLlib. The labels come from the
-  simulator, not from confirmed bank fraud.
+  patterns. On held-out users of the development stream, adding behavior
+  features raises PR-AUC for simulated fraud from 0.111 to 0.596 with
+  scikit-learn and from 0.102 to 0.535 with Spark MLlib. On the cluster, with
+  5% of the full stream's users (2.5 million messages), Spark raises it from
+  0.138 to 0.602. The labels come from the simulator, not from confirmed bank
+  fraud.
 ---
 
 # Introduction and Background {#sec-introduction}
@@ -68,7 +72,7 @@ without proving that its author is committing fraud.
 Banking77 contains 13,083 English customer messages: 10,003 training examples and
 3,080 test examples across 77 intents. Each source row contains text and an
 intent label; observed user identities, session histories, times, cities, and
-fraud outcomes are absent. The dataset card lists a CC BY 4.0 license.
+fraud outcomes are absent.
 
 ## ETL and intent catalog
 
@@ -93,8 +97,8 @@ but only their designated fraud bursts receive a fraud flag.
 
 | Profile | Messages | Users | Date window | Use |
 |---|---:|---:|---|---|
-| Development | 500,000 | 10,000 | October 2026 | Stream EDA and saved local intent scoring |
-| Full | 50,000,000 | 1,000,000 | November 2025–October 2026 | Recorded S3/Spark cluster processing |
+| Development | 500,000 | 10,000 | October 2026 | Stream EDA, local intent scoring, and local fraud models |
+| Full | 50,000,000 | 1,000,000 | November 2025–October 2026 | S3 storage, Spark compaction and stream EDA, and cluster fraud models on a 5% user sample |
 
 The five patterns are account takeover, money mule, card testing, location
 anomaly, and night activity. Ordinary sessions also include occasional nighttime
@@ -141,22 +145,22 @@ flowchart TB
 @fig-architecture shows how the stages connect, and @tbl-architecture lists the
 input, processing, and output of each one.
 
+
 | Stage | Input | Processing | Output |
 |---|---|---|---|
 | Preparation | Banking77 train/test files | Validate, clean, attach intent taxonomy | Clean messages and intent catalog |
 | Simulation | Training sentences and configuration | Generate users, sessions, locations, fraud bursts | Date-partitioned message stream |
 | Cluster analytics | Parquet data in S3 | Spark compaction, aggregations, windows, session grouping | Compacted messages and summaries |
-| Intent modeling | Clean train/test splits and unlabeled stream | TF-IDF and logistic regression | Intent predictions and test metrics |
+| Intent modeling | Clean train/test splits, the course's expanded Banking77 data, and the unlabeled stream | TF-IDF and logistic regression | Intent predictions and test metrics |
 | Intent retrieval | Training sentences and unseen messages | MiniLM embeddings in a Chroma vector store, nearest-neighbor search | Ranked intents with similarity scores |
-| Fraud modeling | Development stream split by user | TF-IDF text features plus behavioral features, logistic regression | Fraud scores, cutoffs, and per-pattern recall |
-| Reporting | Small saved tables and figures | Interpret and present results | HTML manuscript |
+| Fraud modeling | Development stream and a 5% user sample of the full stream, split by user | TF-IDF text features plus behavioral features, logistic regression | Fraud scores, cutoffs, and per-pattern recall |
+| Reporting | Small saved tables and figures | Interpret and present results | HTML and PDF manuscript |
 
 : Pipeline stages from raw data to the manuscript. {#tbl-architecture tbl-colwidths="[16,24,34,26]"}
 
-The saved cluster analytics run and the local intent, retrieval, and fraud-model
-runs are separate execution paths. Full-stream distributed fraud-model training
-is not demonstrated.
-
+The cluster runs cover the stream analytics and the fraud models on a 5% user
+sample of the full stream. Intent classification and retrieval run locally on
+Banking77, which fits on one machine.
 ## Cluster configuration
 
 The cluster notebook runs from an EC2 master using a three-worker standalone
@@ -388,16 +392,8 @@ The numbers below come from the local scikit-learn prototype (`src/ml/run.py`).
 tokenization, term-frequency features, IDF weighting, scaling of the behavior
 features, and logistic regression. It uses the same user split and also picks
 the cutoff on validation users, but its text features differ from the
-scikit-learn vectorizer. We ran the Spark version on the same development stream and the same user split.
-With regularization matched to the scikit-learn default (`regParam` = 3×10⁻⁶,
-1,000 iterations, no internal standardization), Spark reaches a PR-AUC of 0.102
-for text only and 0.535 for text plus behavior, against 0.111 and 0.596 for
-scikit-learn. The Spark run reproduces the main result, a roughly fivefold gain
-from behavior features. The remaining gap comes from the text features: the
-scikit-learn vectorizer uses a higher minimum document frequency, sublinear term
-frequency, and L2 row normalization. Spark's default `regParam` of 0.01 is about
-3,000 times stronger than the scikit-learn default and lowers the
-text-plus-behavior PR-AUC to 0.458.
+scikit-learn vectorizer.
+
 
 | Model | Precision | Recall | F1 | PR-AUC | Threshold |
 |---|---:|---:|---:|---:|---:|
@@ -453,6 +449,39 @@ messages, against 23% for text alone, while at 0.5 the same model still catches
 much higher score, and account takeover is the pattern whose scores sit lowest.
 Behavior still helps money mule, location anomaly and night activity at both
 cutoffs, so the trade-off is real but it is not a uniform gain.
+
+## Spark MLlib runs {#sec-ml-spark}
+
+We ran the Spark version on the same development stream and the same user split,
+then on the cluster against the full stream in S3, keeping 5% of users chosen by
+a hash of `user_id`. Both Spark runs use regularization matched to the
+scikit-learn default (`regParam` = 3×10⁻⁶, 1,000 iterations, no internal
+standardization).
+
+| Run | Users | Messages | Text only PR-AUC | Text + behavior PR-AUC |
+|---|---:|---:|---:|---:|
+| scikit-learn, development stream | 10,000 | 500,000 | 0.111 | 0.596 |
+| Spark local, development stream | 10,000 | 500,000 | 0.102 | 0.535 |
+| Spark cluster, 5% of full stream | 49,725 | 2,484,064 | 0.138 | 0.602 |
+
+: Fraud PR-AUC on held-out users across the three runs. {#tbl-fraud-spark}
+
+On the development stream, Spark reproduces the main result, a roughly fivefold
+gain from behavior features (@tbl-fraud-spark). The remaining gap to
+scikit-learn comes from the text features: the scikit-learn vectorizer uses a
+higher minimum document frequency, sublinear term frequency, and L2 row
+normalization. With the script's original settings (`regParam` = 0.01, 100
+iterations, internal standardization), the text-plus-behavior PR-AUC drops to
+0.458, because that regularization is about 3,000 times stronger than the
+scikit-learn default.
+
+The cluster run reads the stream, builds the behavior features, and fits both
+models in 44 minutes on three workers. On its 9,945 held-out users, at the
+validation F1 cutoff (0.991), the text-plus-behavior model flags 4,750 of 496,802
+test messages with 0.656 precision and 0.481 recall. The pattern-level trade-off
+also holds at this scale: at the F1 cutoff, behavior raises recall for money mule
+(0.54 to 0.81) and night activity (0.19 to 0.72) but lowers it for account
+takeover (0.20 to 0.01) and card testing (0.74 to 0.38).
 
 # Results {#sec-results}
 
@@ -554,13 +583,18 @@ full-stream cluster intent inference, or measured single-machine memory failure.
 Text models classify Banking77 intent with useful held-out accuracy, and retrieval
 over sentence embeddings does better without any training: 91.5% top-1 against
 89.1% for supervised TF-IDF. Because each match carries a similarity score, the
-vector store can also abstain and hand uncertain messages to a person. The routing
-and keyword analyses identify overlap between ordinary and fraud-relevant wording.
-Spark processes the larger simulated stream and extracts compact behavioral
-summaries. On held-out users of the development stream, arrival-time behavior raises
-PR-AUC for simulated `is_fraud` from 0.111 to 0.596 in scikit-learn and from
-0.102 to 0.535 in Spark MLlib. The lift copies the
-simulator. It does not measure confirmed bank fraud.
+vector store can also abstain and hand uncertain messages to a person. More
+training data does not help by itself: the course's 1.15 million synthetic
+messages lowered Spark accuracy on the original test sentences from 84.40% to
+73.34%, because their wording differs from real customer messages. The routing
+and keyword analyses identify overlap between ordinary and fraud-relevant
+wording. Spark processes the larger simulated stream and extracts compact
+behavioral summaries. On held-out users of the development stream, arrival-time
+behavior raises PR-AUC for simulated `is_fraud` from 0.111 to 0.596 in
+scikit-learn and from 0.102 to 0.535 in Spark MLlib. On the cluster, with 5% of
+the full stream's users, it rises from 0.138 to 0.602, so the result holds at
+five times the development scale. The lift copies the simulator. It does not
+measure confirmed bank fraud.
 
 ## Limitations and validity
 
@@ -583,15 +617,16 @@ intent is mapped to its nearest neighbor.
 
 ## Future work
 
-Two steps remain before the final manuscript. First, we will run the Spark fraud
-comparison in `spark/ml_run.py` on the cluster against the regenerated full stream
-in `s3a://dsan6000-banking77-mh/banking77/`. The development-stream run already
-reproduces the main result; the full-stream run tests whether it holds with one
-million users. New cutoffs will still be chosen on the validation users. Second,
-we will score the full stream's unlabeled messages with the Spark intent
-classifier trained on the original Banking77 sentences, since the expanded
-synthetic data lowered accuracy on real customer wording. None of these steps
-turns taxonomy risk or simulated `is_fraud` into confirmed bank fraud.
+Three steps would extend the current results. First, we will train the fraud
+models on all one million users instead of a 5% sample. The 5% run took 44
+minutes on three workers, so the full stream needs a larger cluster or fewer
+training iterations. Second, we will score the full stream's unlabeled messages
+with the Spark intent classifier trained on the original Banking77 sentences,
+since the expanded synthetic data lowered accuracy on real customer wording.
+Third, we will align the Spark text features with the scikit-learn vectorizer
+(minimum document frequency, sublinear term frequency, and L2 normalization) to
+close the remaining PR-AUC gap. None of these steps turns taxonomy risk or
+simulated `is_fraud` into confirmed bank fraud.
 
 ## Conclusion
 
@@ -600,8 +635,10 @@ text and behavioral EDA, intent classifiers, an embedding vector store for inten
 matching, and S3/Spark processing of 50 million messages. The Spark intent model
 reaches 84.45% accuracy on the held-out Banking77 test split, and vector-store
 retrieval reaches 91.5% top-1, routing 83% of messages automatically at 95.1%
-accuracy. On 2,000 held-out users, behavior features raise fraud PR-AUC from 0.111 to 0.596
-in scikit-learn and from 0.102 to 0.535 in Spark MLlib. Both numbers measure
+accuracy. On 2,000 held-out users of the development stream, behavior features
+raise fraud PR-AUC from 0.111 to 0.596 in scikit-learn and from 0.102 to 0.535 in
+Spark MLlib. On the cluster, with 49,725 users and 2.5 million messages from the
+full stream, the same comparison gives 0.138 and 0.602. These numbers measure
 recovery of simulated labels, not confirmed bank fraud.
 
 # References {.unnumbered #sec-references}
