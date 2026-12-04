@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="generator" content="quarto-1.7.31">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+    <title>Spark MLlib intent classifier on the expanded Banking77 data</title>
+    <style>
+      code{white-space: pre-wrap;}
+      span.smallcaps{font-variant: small-caps;}
+      div.columns{display: flex; gap: min(4vw, 1.5em);}
+      div.column{flex: auto; overflow-x: auto;}
+      div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+      ul.task-list{list-style: none;}
+      ul.task-list li input[type="checkbox"] {
+        width: 0.8em;
+        margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+        vertical-align: middle;
+      }
+      /* CSS for syntax highlighting */
+      html { -webkit-text-size-adjust: 100%; }
+      pre > code.sourceCode { white-space: pre; position: relative; }
+      pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+      pre > code.sourceCode > span:empty { height: 1.2em; }
+      .sourceCode { overflow: visible; }
+      code.sourceCode > span { color: inherit; text-decoration: inherit; }
+      div.sourceCode { margin: 1em 0; }
+      pre.sourceCode { margin: 0; }
+      @media screen {
+      div.sourceCode { overflow: auto; }
+      }
+      @media print {
+      pre > code.sourceCode { white-space: pre-wrap; }
+      pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+      }
+      pre.numberSource code
+        { counter-reset: source-line 0; }
+      pre.numberSource code > span
+        { position: relative; left: -4em; counter-increment: source-line; }
+      pre.numberSource code > span > a:first-child::before
+        { content: counter(source-line);
+          position: relative; left: -1em; text-align: right; vertical-align: baseline;
+          border: none; display: inline-block;
+          -webkit-touch-callout: none; -webkit-user-select: none;
+          -khtml-user-select: none; -moz-user-select: none;
+          -ms-user-select: none; user-select: none;
+          padding: 0 4px; width: 4em;
+        }
+      pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+      div.sourceCode
+        {   }
+      @media screen {
+      pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+      }
+    </style>
+
+    <style>
+      body.hypothesis-enabled #quarto-embed-header {
+        padding-right: 36px;
+      }
+
+      #quarto-embed-header {
+        height: 3em;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: solid 1px;
+      }
+
+      #quarto-embed-header h6 {
+        font-size: 1.1em;
+        padding-top: 0.6em;
+        margin-left: 1em;
+        margin-right: 1em;
+        font-weight: 400;
+      }
+
+      #quarto-embed-header a.quarto-back-link,
+      #quarto-embed-header a.quarto-download-embed {
+        font-size: 0.8em;
+        margin-top: 1em;
+        margin-bottom: 1em;
+        margin-left: 1em;
+        margin-right: 1em;
+      }
+
+      .quarto-back-container {
+        padding-left: 0.5em;
+        display: flex;
+      }
+
+      .headroom {
+          will-change: transform;
+          transition: transform 200ms linear;
+      }
+
+      .headroom--pinned {
+          transform: translateY(0%);
+      }
+
+      .headroom--unpinned {
+          transform: translateY(-100%);
+      }      
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script>
+    window.document.addEventListener("DOMContentLoaded", function () {
+
+      var header = window.document.querySelector("#quarto-embed-header");
+      const titleBannerEl = window.document.querySelector("body > #title-block-header");
+      if (titleBannerEl) {
+        titleBannerEl.style.paddingTop = header.clientHeight + "px";
+      }
+      const contentEl = window.document.getElementById('quarto-content');
+      for (const child of contentEl.children) {
+        child.style.paddingTop = header.clientHeight + "px";
+        child.style.marginTop = "1em";
+      }
+
+      // Use the article root if the `back` call doesn't work. This isn't perfect
+      // but should typically work
+      window.quartoBackToArticle = () => {
+        var currentUrl = window.location.href;
+        window.history.back();
+        setTimeout(() => {
+            // if location was not changed in 100 ms, then there is no history back
+            if(currentUrl === window.location.href){              
+                // redirect to site root
+                window.location.href = "../index.html";
+            }
+        }, 100);
+      }
+
+      const headroom = new window.Headroom(header, {
+        tolerance: 5,
+        onPin: function () {
+        },
+        onUnpin: function () {
+        },
+      });
+      headroom.init();
+    });
+    </script>
+
+    
+<script src="../site_libs/manuscript-notebook/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e1a5c8363afafaef2c763b6775fbf3ca.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-be5dfffafd202fd6d730f097b732a5e8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>  
+        <link rel="stylesheet" href="../report.css">
+      </head>
+
+  <body class="quarto-notebook quarto-light">
+    <div id="quarto-embed-header" class="headroom fixed-top bg-primary">
+      
+      <a onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link" href=""><i class="bi bi-caret-left"></i> Back to Article</a>
+      <h6><i class="bi bi-journal-code"></i> Spark MLlib intent classifier on the expanded Banking77 data</h6>
+
+            <a href="../spark/intent_classifier_expanded.ipynb" class="btn btn-primary quarto-download-embed" download="intent_classifier_expanded.ipynb">Download Notebook</a>
+          </div>
+
+     <header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Spark MLlib intent classifier on the expanded Banking77 data</h1>
+          </div>
+
+    
+    <div class="quarto-title-meta-container">
+      <div class="quarto-title-meta-column-start">
+        
+        <div class="quarto-title-meta">
+
+                
+          
+                
+              </div>
+      </div>
+      <div class="quarto-title-meta-column-end quarto-other-formats-target">
+      </div>
+    </div>
+
+
+
+    <div class="quarto-other-links-text-target">
+    </div>  </div>
+</header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#load-and-check-the-data" id="toc-load-and-check-the-data" class="nav-link active" data-scroll-target="#load-and-check-the-data"><span class="header-section-number">1</span> Load and check the data</a></li>
+  <li><a href="#remove-test-overlap" id="toc-remove-test-overlap" class="nav-link" data-scroll-target="#remove-test-overlap"><span class="header-section-number">2</span> Remove test overlap</a></li>
+  <li><a href="#pipeline" id="toc-pipeline" class="nav-link" data-scroll-target="#pipeline"><span class="header-section-number">3</span> Pipeline</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">4</span> Results</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content">      
+
+       <div id="6a10e903" class="cell markdown">
+<p>The course released about 1.18 million intent-labeled messages at <code>s3a://dsan6000-final/banking77/banking77_expanded.csv</code>. This notebook trains the same Spark MLlib pipeline twice and scores both models on the original Banking77 test split:</p>
+<ol type="1">
+<li><strong>Baseline</strong>: original training sentences only (<code>orig_train</code>).</li>
+<li><strong>Expanded</strong>: original training sentences plus the synthetic messages.</li>
+</ol>
+<p>Leakage control: rows with <code>source == "orig_test"</code> are never used for training, and synthetic rows that embed one of six test sentences verbatim are removed. The six sentences are listed in <code>data/processed/expanded_test_overlap.csv</code>.</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="669f66ab" class="cell" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> <span class="bu">reduce</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.sql <span class="im">import</span> SparkSession, functions <span class="im">as</span> F</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.ml <span class="im">import</span> Pipeline</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.ml.feature <span class="im">import</span> RegexTokenizer, NGram, CountVectorizer, IDF, VectorAssembler</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.ml.classification <span class="im">import</span> LogisticRegression</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.ml.evaluation <span class="im">import</span> MulticlassClassificationEvaluator</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>ON_CLUSTER <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>MASTER <span class="op">=</span> <span class="st">"spark://&lt;MASTER_PRIVATE_IP&gt;:7077"</span>   <span class="co"># same address as spark_cluster.ipynb</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>BUCKET <span class="op">=</span> <span class="st">"dsan6000-banking77-mh"</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path.cwd().parent <span class="cf">if</span> Path.cwd().name <span class="op">==</span> <span class="st">"spark"</span> <span class="cf">else</span> Path.cwd()</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>OUT <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"spark"</span> <span class="op">/</span> <span class="st">"output"</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>OUT.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ON_CLUSTER:</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    SRC <span class="op">=</span> <span class="st">"s3a://dsan6000-final/banking77/banking77_expanded.csv"</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    MODEL_DIR <span class="op">=</span> <span class="ss">f"s3a://</span><span class="sc">{</span>BUCKET<span class="sc">}</span><span class="ss">/banking77/models/intent_expanded"</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    SRC <span class="op">=</span> <span class="bu">str</span>(ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"external"</span> <span class="op">/</span> <span class="st">"banking77_expanded.csv"</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    MODEL_DIR <span class="op">=</span> <span class="bu">str</span>(ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"simulated"</span> <span class="op">/</span> <span class="st">"results"</span> <span class="op">/</span> <span class="st">"intent_expanded"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [2]:</pre></div><div id="ccfaa6dd" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># If spark_cluster.ipynb used extra S3 settings, copy that session cell here instead.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>builder <span class="op">=</span> SparkSession.builder.appName(<span class="st">"intent-expanded"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ON_CLUSTER:</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    builder <span class="op">=</span> (builder.master(MASTER)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>               .config(<span class="st">"spark.jars.packages"</span>, <span class="st">"org.apache.hadoop:hadoop-aws:3.5.0"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>               .config(<span class="st">"spark.executor.memory"</span>, <span class="st">"5g"</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>               .config(<span class="st">"spark.driver.memory"</span>, <span class="st">"4g"</span>))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    builder <span class="op">=</span> builder.master(<span class="st">"local[*]"</span>).config(<span class="st">"spark.driver.memory"</span>, <span class="st">"6g"</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>spark <span class="op">=</span> (builder.config(<span class="st">"spark.sql.session.timeZone"</span>, <span class="st">"UTC"</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>                .config(<span class="st">"spark.sql.adaptive.enabled"</span>, <span class="st">"true"</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>                .getOrCreate())</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>spark</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/29 12:56:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+
+            <div>
+                <p><b>SparkSession - in-memory</b></p>
+                
+        <div>
+            <p><b>SparkContext</b></p>
+
+            <p><a href="http://10.0.0.95:4040">Spark UI</a></p>
+
+            <dl>
+              <dt>Version</dt>
+                <dd><code>v4.2.1</code></dd>
+              <dt>Master</dt>
+                <dd><code>local[*]</code></dd>
+              <dt>AppName</dt>
+                <dd><code>intent-expanded</code></dd>
+            </dl>
+        </div>
+        
+            </div>
+        
+</div>
+</div></div>
+<div id="863af9da" class="cell markdown">
+<section id="load-and-check-the-data" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="load-and-check-the-data"><span class="header-section-number">1</span> Load and check the data</h2>
+<p>The CSV contains quoted texts with commas, so it is read with <code>multiLine</code> and <code>escape='"'</code>. The row count must match the 1,175,670 rows found when the file was first inspected.</p>
+</section>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [3]:</pre></div><div id="a2a30d5c" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.time()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> (spark.read</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>       .option(<span class="st">"header"</span>, <span class="va">True</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>       .option(<span class="st">"multiLine"</span>, <span class="va">True</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>       .option(<span class="st">"escape"</span>, <span class="st">'"'</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>       .csv(SRC)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>       .select(<span class="st">"text"</span>, F.col(<span class="st">"label"</span>).cast(<span class="st">"double"</span>).alias(<span class="st">"label"</span>), <span class="st">"label_text"</span>, <span class="st">"source"</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>       .<span class="bu">filter</span>(F.col(<span class="st">"text"</span>).isNotNull()))</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> raw.cache()</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>n_raw <span class="op">=</span> raw.count()</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"rows: </span><span class="sc">{</span>n_raw<span class="sc">:,}</span><span class="ss">  (</span><span class="sc">{</span>time<span class="sc">.</span>time() <span class="op">-</span> t0<span class="sc">:.1f}</span><span class="ss"> s)"</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> n_raw <span class="op">==</span> <span class="dv">1_175_670</span>, n_raw</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>raw.groupBy(<span class="st">"source"</span>).count().orderBy(F.desc(<span class="st">"count"</span>)).show(truncate<span class="op">=</span><span class="va">False</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>rows: 1,175,670  (8.6 s)
++-----------------------------+------+
+|source                       |count |
++-----------------------------+------+
+|synthetic_fresh_2026         |385000|
+|synthetic_natural_augmented  |384941|
+|synthetic_natural_expanded_5k|308000|
+|synthetic_natural_expanded   |77000 |
+|orig_train                   |9993  |
+|synthetic_v3                 |7660  |
+|orig_test                    |3076  |
++-----------------------------+------+
+</code></pre>
+</div>
+</div></div>
+<div id="b3d2ca61" class="cell markdown">
+<section id="remove-test-overlap" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="remove-test-overlap"><span class="header-section-number">2</span> Remove test overlap</h2>
+<p>Normalization matches the local check: lowercase, curly apostrophes removed, every other non-alphanumeric character replaced by a space, and spaces collapsed. A synthetic row is dropped if its normalized text contains one of the six test sentences as whole words.</p>
+</section>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="52316bf2" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>overlap <span class="op">=</span> pd.read_csv(ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"processed"</span> <span class="op">/</span> <span class="st">"expanded_test_overlap.csv"</span>)[<span class="st">"test_sentence"</span>].tolist()</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(overlap), <span class="st">"test sentences:"</span>, overlap)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>norm <span class="op">=</span> F.concat(F.lit(<span class="st">" "</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                F.trim(F.regexp_replace(</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                    F.regexp_replace(F.regexp_replace(F.lower(<span class="st">"text"</span>), <span class="st">"[’']"</span>, <span class="st">""</span>),</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                                     <span class="st">"[^a-z0-9 ]+"</span>, <span class="st">" "</span>),</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>                    <span class="st">" +"</span>, <span class="st">" "</span>)),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>                F.lit(<span class="st">" "</span>))</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>hit <span class="op">=</span> <span class="bu">reduce</span>(<span class="kw">lambda</span> a, b: a <span class="op">|</span> b, [norm.contains(<span class="ss">f" </span><span class="sc">{</span>s<span class="sc">}</span><span class="ss"> "</span>) <span class="cf">for</span> s <span class="kw">in</span> overlap])</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>test <span class="op">=</span> raw.<span class="bu">filter</span>(F.col(<span class="st">"source"</span>) <span class="op">==</span> <span class="st">"orig_test"</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>base_train <span class="op">=</span> raw.<span class="bu">filter</span>(F.col(<span class="st">"source"</span>) <span class="op">==</span> <span class="st">"orig_train"</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>synthetic <span class="op">=</span> raw.<span class="bu">filter</span>(F.col(<span class="st">"source"</span>).startswith(<span class="st">"synthetic"</span>))</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>synthetic_clean <span class="op">=</span> synthetic.<span class="bu">filter</span>(<span class="op">~</span>hit)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>n_test, n_base, n_syn, n_syn_clean <span class="op">=</span> (d.count() <span class="cf">for</span> d <span class="kw">in</span> (test, base_train, synthetic, synthetic_clean))</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"test </span><span class="sc">{</span>n_test<span class="sc">:,}</span><span class="ss"> | orig_train </span><span class="sc">{</span>n_base<span class="sc">:,}</span><span class="ss"> | synthetic </span><span class="sc">{</span>n_syn<span class="sc">:,}</span><span class="ss"> -&gt; </span><span class="sc">{</span>n_syn_clean<span class="sc">:,}</span><span class="ss"> "</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"after removing </span><span class="sc">{</span>n_syn <span class="op">-</span> n_syn_clean<span class="sc">:,}</span><span class="ss"> overlapping rows"</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>expanded_train <span class="op">=</span> base_train.unionByName(synthetic_clean).repartition(<span class="dv">24</span>).cache()</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>n_expanded <span class="op">=</span> expanded_train.count()</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"expanded training rows: </span><span class="sc">{</span>n_expanded<span class="sc">:,}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>6 test sentences: ['help i cant find my card', 'how do i link my replacement card', 'how do i unblock my pin', 'my phone was stolen', 'the atm gave me less cash than i requested', 'what do i need to do to verify my identity']</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>test 3,076 | orig_train 9,993 | synthetic 1,162,601 -&gt; 1,139,883 after removing 22,718 overlapping rows</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 22:=====================================&gt;                  (16 + 8) / 24]</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>expanded training rows: 1,149,876</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>                                                                                </code></pre>
+</div>
+</div></div>
+<div id="99e1be00" class="cell markdown">
+<section id="pipeline" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="pipeline"><span class="header-section-number">3</span> Pipeline</h2>
+<p>Same structure as <code>intent_classifier.ipynb</code>: word and bigram counts, IDF weighting, and multinomial logistic regression. Vocabulary sizes are fixed so both runs use the same feature budget.</p>
+</section>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [5]:</pre></div><div id="396aeb5c" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_pipeline():</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    tok <span class="op">=</span> RegexTokenizer(inputCol<span class="op">=</span><span class="st">"text"</span>, outputCol<span class="op">=</span><span class="st">"words"</span>, pattern<span class="op">=</span><span class="st">"[^a-z0-9']+"</span>, toLowercase<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    bigram <span class="op">=</span> NGram(n<span class="op">=</span><span class="dv">2</span>, inputCol<span class="op">=</span><span class="st">"words"</span>, outputCol<span class="op">=</span><span class="st">"bigrams"</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    cv_w <span class="op">=</span> CountVectorizer(inputCol<span class="op">=</span><span class="st">"words"</span>, outputCol<span class="op">=</span><span class="st">"tf_w"</span>, vocabSize<span class="op">=</span><span class="dv">20000</span>, minDF<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    cv_b <span class="op">=</span> CountVectorizer(inputCol<span class="op">=</span><span class="st">"bigrams"</span>, outputCol<span class="op">=</span><span class="st">"tf_b"</span>, vocabSize<span class="op">=</span><span class="dv">20000</span>, minDF<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    idf_w <span class="op">=</span> IDF(inputCol<span class="op">=</span><span class="st">"tf_w"</span>, outputCol<span class="op">=</span><span class="st">"idf_w"</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    idf_b <span class="op">=</span> IDF(inputCol<span class="op">=</span><span class="st">"tf_b"</span>, outputCol<span class="op">=</span><span class="st">"idf_b"</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    vec <span class="op">=</span> VectorAssembler(inputCols<span class="op">=</span>[<span class="st">"idf_w"</span>, <span class="st">"idf_b"</span>], outputCol<span class="op">=</span><span class="st">"features"</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    lr <span class="op">=</span> LogisticRegression(family<span class="op">=</span><span class="st">"multinomial"</span>, regParam<span class="op">=</span><span class="fl">0.01</span>, maxIter<span class="op">=</span><span class="dv">100</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Pipeline(stages<span class="op">=</span>[tok, bigram, cv_w, cv_b, idf_w, idf_b, vec, lr])</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>metrics <span class="op">=</span> {m: MulticlassClassificationEvaluator(metricName<span class="op">=</span>m)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>           <span class="cf">for</span> m <span class="kw">in</span> [<span class="st">"accuracy"</span>, <span class="st">"f1"</span>, <span class="st">"weightedPrecision"</span>, <span class="st">"weightedRecall"</span>]}</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_and_score(name, train_df, n_train):</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.time()</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> make_pipeline().fit(train_df)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    fit_s <span class="op">=</span> time.time() <span class="op">-</span> t0</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    pred <span class="op">=</span> model.transform(test).cache()</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    row <span class="op">=</span> {<span class="st">"model"</span>: name, <span class="st">"train_rows"</span>: n_train, <span class="st">"test_rows"</span>: n_test, <span class="st">"fit_seconds"</span>: <span class="bu">round</span>(fit_s, <span class="dv">1</span>)}</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    row.update({m: <span class="bu">round</span>(e.evaluate(pred), <span class="dv">4</span>) <span class="cf">for</span> m, e <span class="kw">in</span> metrics.items()})</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(row)</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> model, pred, row</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [6]:</pre></div><div id="22dbb5f6" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>base_model, base_pred, base_row <span class="op">=</span> fit_and_score(<span class="st">"orig_train only"</span>, base_train, n_base)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>26/11/29 12:25:16 WARN DAGScheduler: Broadcasting large task binary with size 6.9 MiB
+26/11/29 12:25:16 WARN DAGScheduler: Broadcasting large task binary with size 6.9 MiB
+26/11/29 12:25:16 WARN DAGScheduler: Broadcasting large task binary with size 6.9 MiB</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>{'model': 'orig_train only', 'train_rows': 9993, 'test_rows': 3076, 'fit_seconds': 48.0, 'accuracy': 0.844, 'f1': 0.8444, 'weightedPrecision': 0.8511, 'weightedRecall': 0.844}</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>26/11/29 12:25:16 WARN DAGScheduler: Broadcasting large task binary with size 6.9 MiB</code></pre>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [7]:</pre></div><div id="d8977f09" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>exp_model, exp_pred, exp_row <span class="op">=</span> fit_and_score(<span class="st">"orig_train + synthetic"</span>, expanded_train, n_expanded)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>26/11/29 12:26:16 WARN DAGScheduler: Broadcasting large task binary with size 1098.8 KiB
+26/11/29 12:26:57 WARN DAGScheduler: Broadcasting large task binary with size 1101.6 KiB
+26/11/29 12:26:57 WARN DAGScheduler: Broadcasting large task binary with size 1102.4 KiB
+26/11/29 12:26:57 WARN DAGScheduler: Broadcasting large task binary with size 1098.9 KiB
+26/11/29 12:28:12 WARN DAGScheduler: Broadcasting large task binary with size 1101.2 KiB
+26/11/29 12:28:12 WARN DAGScheduler: Broadcasting large task binary with size 1102.0 KiB
+26/11/29 12:28:13 WARN DAGScheduler: Broadcasting large task binary with size 1098.9 KiB
+26/11/29 12:28:32 WARN DAGScheduler: Broadcasting large task binary with size 1101.2 KiB
+26/11/29 12:28:32 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:28:33 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:28:53 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:28:53 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:28:54 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:29:13 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:29:13 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:29:14 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:29:33 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:29:33 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:29:34 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:29:52 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:29:52 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:29:53 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:30:11 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:30:12 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:30:12 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:30:35 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:30:36 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:30:37 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:30:56 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:30:56 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:30:56 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:31:15 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:31:16 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:31:16 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:31:35 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:31:35 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:31:36 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:31:54 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:31:54 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:31:55 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:32:13 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:32:13 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:32:14 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:32:32 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:32:32 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:32:33 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:32:57 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:32:57 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:32:58 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:33:18 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:33:18 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:33:19 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:33:43 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:33:43 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:33:44 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:34:04 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:34:05 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:34:05 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:34:25 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:34:25 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:34:25 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:34:47 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:34:47 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:34:48 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:35:11 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:35:11 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:35:11 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:35:30 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:35:30 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:35:31 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:35:51 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:35:51 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:35:52 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:36:11 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:36:11 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:36:12 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:36:30 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:36:30 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:36:31 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:36:49 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:36:49 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:36:50 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:37:11 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:37:12 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:37:12 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:37:31 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:37:31 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:37:31 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:37:49 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:37:49 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:37:50 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:38:09 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:38:09 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:38:09 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:38:31 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:38:32 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:38:32 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:38:56 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:38:56 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:38:57 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:39:15 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:39:16 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:39:16 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:39:34 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:39:35 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:39:35 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:39:54 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:39:54 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:39:55 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:40:13 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:40:13 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:40:13 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:40:31 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:40:32 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:40:32 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:40:57 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:40:57 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:40:58 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:41:20 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:41:21 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:41:21 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:41:42 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:41:43 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:41:43 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:42:08 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:42:08 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:42:09 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:42:31 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:42:31 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:42:32 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:42:51 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:42:51 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:42:51 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:43:10 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:43:11 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:43:11 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:43:30 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:43:31 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:43:31 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:43:50 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:43:51 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:43:51 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:44:10 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:44:11 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:44:11 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:44:30 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:44:30 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:44:30 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:44:49 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:44:49 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:44:50 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:45:09 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:45:09 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:45:10 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:45:33 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:45:33 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:45:34 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:45:52 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:45:52 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:45:53 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:46:11 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:46:12 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:46:12 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:46:32 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:46:32 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:46:33 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:46:52 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:46:52 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:46:53 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:47:11 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:47:11 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:47:12 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:47:31 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:47:31 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:47:32 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:47:50 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:47:50 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:47:51 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:48:10 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:48:10 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:48:10 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:48:29 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:48:29 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:48:29 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:48:48 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:48:48 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:48:49 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:49:09 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:49:09 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:49:09 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:49:28 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:49:28 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:49:28 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:49:47 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:49:47 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:49:47 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:50:05 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:50:05 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:50:06 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:50:24 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:50:24 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:50:25 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:50:43 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:50:43 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:50:44 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:51:02 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:51:02 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:51:02 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:51:21 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:51:21 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:51:22 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:51:40 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:51:41 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:51:41 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:52:00 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:52:00 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:52:00 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:52:19 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:52:19 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:52:20 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:52:38 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:52:38 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:52:39 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:52:57 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:52:57 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:52:58 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:53:17 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:53:17 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:53:17 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:53:36 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:53:36 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:53:37 WARN DAGScheduler: Broadcasting large task binary with size 1099.0 KiB
+26/11/29 12:53:56 WARN DAGScheduler: Broadcasting large task binary with size 1101.3 KiB
+26/11/29 12:53:56 WARN DAGScheduler: Broadcasting large task binary with size 1102.1 KiB
+26/11/29 12:53:57 WARN DAGScheduler: Broadcasting large task binary with size 9.8 MiB
+26/11/29 12:53:57 WARN DAGScheduler: Broadcasting large task binary with size 9.8 MiB
+26/11/29 12:53:57 WARN DAGScheduler: Broadcasting large task binary with size 9.8 MiB</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>{'model': 'orig_train + synthetic', 'train_rows': 1149876, 'test_rows': 3076, 'fit_seconds': 1720.1, 'accuracy': 0.7334, 'f1': 0.7347, 'weightedPrecision': 0.7434, 'weightedRecall': 0.7334}</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>26/11/29 12:53:58 WARN DAGScheduler: Broadcasting large task binary with size 9.8 MiB</code></pre>
+</div>
+</div></div>
+<div id="24104f81" class="cell markdown">
+<section id="results" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="results"><span class="header-section-number">4</span> Results</h2>
+</section>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [8]:</pre></div><div id="5f5bd9c9" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> pd.DataFrame([base_row, exp_row])</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>results.to_csv(OUT <span class="op">/</span> <span class="st">"intent_expanded_metrics.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>results</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">model</th>
+<th data-quarto-table-cell-role="th">train_rows</th>
+<th data-quarto-table-cell-role="th">test_rows</th>
+<th data-quarto-table-cell-role="th">fit_seconds</th>
+<th data-quarto-table-cell-role="th">accuracy</th>
+<th data-quarto-table-cell-role="th">f1</th>
+<th data-quarto-table-cell-role="th">weightedPrecision</th>
+<th data-quarto-table-cell-role="th">weightedRecall</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>orig_train only</td>
+<td>9993</td>
+<td>3076</td>
+<td>48.0</td>
+<td>0.8440</td>
+<td>0.8444</td>
+<td>0.8511</td>
+<td>0.8440</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>orig_train + synthetic</td>
+<td>1149876</td>
+<td>3076</td>
+<td>1720.1</td>
+<td>0.7334</td>
+<td>0.7347</td>
+<td>0.7434</td>
+<td>0.7334</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div></div>
+<div id="cd46f4eb" class="cell markdown">
+<p>Per-intent change: which intents gain or lose the most accuracy when the synthetic data is added.</p>
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [9]:</pre></div><div id="e559be8e" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> per_intent(pred):</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (pred.groupBy(<span class="st">"label_text"</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>                .agg(F.mean((F.col(<span class="st">"prediction"</span>) <span class="op">==</span> F.col(<span class="st">"label"</span>)).cast(<span class="st">"double"</span>)).alias(<span class="st">"acc"</span>),</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>                     F.count(<span class="st">"*"</span>).alias(<span class="st">"n"</span>))</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>                .toPandas().set_index(<span class="st">"label_text"</span>))</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>delta <span class="op">=</span> per_intent(base_pred).join(per_intent(exp_pred), lsuffix<span class="op">=</span><span class="st">"_base"</span>, rsuffix<span class="op">=</span><span class="st">"_expanded"</span>)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>delta[<span class="st">"change"</span>] <span class="op">=</span> delta[<span class="st">"acc_expanded"</span>] <span class="op">-</span> delta[<span class="st">"acc_base"</span>]</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>delta <span class="op">=</span> delta.sort_values(<span class="st">"change"</span>)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>delta.to_csv(OUT <span class="op">/</span> <span class="st">"intent_expanded_per_intent.csv"</span>)</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>pd.concat([delta.head(<span class="dv">5</span>), delta.tail(<span class="dv">5</span>)])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>26/11/29 12:53:58 WARN DAGScheduler: Broadcasting large task binary with size 6.9 MiB
+26/11/29 12:53:58 WARN DAGScheduler: Broadcasting large task binary with size 9.8 MiB</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">acc_base</th>
+<th data-quarto-table-cell-role="th">n_base</th>
+<th data-quarto-table-cell-role="th">acc_expanded</th>
+<th data-quarto-table-cell-role="th">n_expanded</th>
+<th data-quarto-table-cell-role="th">change</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">label_text</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">get_physical_card</td>
+<td>0.900</td>
+<td>40</td>
+<td>0.600</td>
+<td>40</td>
+<td>-0.300</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">lost_or_stolen_phone</td>
+<td>0.950</td>
+<td>40</td>
+<td>0.675</td>
+<td>40</td>
+<td>-0.275</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">exchange_rate</td>
+<td>0.950</td>
+<td>40</td>
+<td>0.700</td>
+<td>40</td>
+<td>-0.250</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">getting_virtual_card</td>
+<td>0.925</td>
+<td>40</td>
+<td>0.675</td>
+<td>40</td>
+<td>-0.250</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">top_up_by_card_charge</td>
+<td>0.900</td>
+<td>40</td>
+<td>0.650</td>
+<td>40</td>
+<td>-0.250</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">compromised_card</td>
+<td>0.850</td>
+<td>40</td>
+<td>0.850</td>
+<td>40</td>
+<td>0.000</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">verify_my_identity</td>
+<td>0.650</td>
+<td>40</td>
+<td>0.650</td>
+<td>40</td>
+<td>0.000</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">fiat_currency_support</td>
+<td>0.725</td>
+<td>40</td>
+<td>0.725</td>
+<td>40</td>
+<td>0.000</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">virtual_card_not_working</td>
+<td>0.675</td>
+<td>40</td>
+<td>0.725</td>
+<td>40</td>
+<td>0.050</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">disposable_card_limits</td>
+<td>0.800</td>
+<td>40</td>
+<td>0.850</td>
+<td>40</td>
+<td>0.050</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [10]:</pre></div><div id="4095f02f" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>exp_model.write().overwrite().save(MODEL_DIR)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"saved"</span>, MODEL_DIR)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>26/11/29 12:54:01 WARN TaskSetManager: Stage 487 contains a task of very large size (8989 KiB). The maximum recommended task size is 1000 KiB.</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>saved /Users/hanmingyang/Desktop/DSAN6000-Project/data/simulated/results/intent_expanded</code></pre>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [11]:</pre></div><div id="510f1f69" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>spark.stop()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [6]:</pre></div><div id="bc661401" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.ml <span class="im">import</span> PipelineModel</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>exp_model <span class="op">=</span> PipelineModel.load(MODEL_DIR)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>base_model <span class="op">=</span> make_pipeline().fit(base_train)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>syn_sample <span class="op">=</span> synthetic_clean.sample(fraction<span class="op">=</span><span class="fl">0.01</span>, seed<span class="op">=</span><span class="dv">7</span>).cache()</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"synthetic sample: </span><span class="sc">{</span>syn_sample<span class="sc">.</span>count()<span class="sc">:,}</span><span class="ss"> rows"</span>)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>acc <span class="op">=</span> metrics[<span class="st">"accuracy"</span>]</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"expanded model on synthetic rows:"</span>, <span class="bu">round</span>(acc.evaluate(exp_model.transform(syn_sample)), <span class="dv">4</span>))</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"baseline model on synthetic rows:"</span>, <span class="bu">round</span>(acc.evaluate(base_model.transform(syn_sample)), <span class="dv">4</span>))</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"expanded model on original test :"</span>, <span class="bu">round</span>(acc.evaluate(exp_model.transform(test)), <span class="dv">4</span>))</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"baseline model on original test :"</span>, <span class="bu">round</span>(acc.evaluate(base_model.transform(test)), <span class="dv">4</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>synthetic sample: 11,276 rows</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>26/11/29 12:59:07 WARN DAGScheduler: Broadcasting large task binary with size 9.7 MiB
+26/11/29 12:59:09 WARN DAGScheduler: Broadcasting large task binary with size 6.8 MiB</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>expanded model on synthetic rows: 1.0</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>baseline model on synthetic rows: 0.578</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>26/11/29 12:59:10 WARN DAGScheduler: Broadcasting large task binary with size 9.7 MiB</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>expanded model on original test : 0.7334
+baseline model on original test : 0.844</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>26/11/29 12:59:10 WARN DAGScheduler: Broadcasting large task binary with size 6.8 MiB</code></pre>
+</div>
+</div></div>
+     </main>
+<!-- /main column -->  <script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>  </div> <!-- /content --> 
+  
+</body></html>

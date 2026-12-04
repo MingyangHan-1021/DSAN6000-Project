@@ -1,0 +1,1603 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  english,
+  11pt,
+  letterpaper,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+\ifLuaTeX
+\usepackage[bidi=basic]{babel}
+\else
+\usepackage[bidi=default]{babel}
+\fi
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
+\ifLuaTeX
+  \usepackage[english]{selnolig} % disable illegal ligatures
+\fi
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Scalable Fraud Detection in Banking Chatbot Conversations},
+  pdfauthor={Mingyang Han; Yuhua Pang; Zhaoyang Dong; Wenhao Zhou},
+  pdflang={en},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Scalable Fraud Detection in Banking Chatbot Conversations}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{DSAN 6000 Final Project}
+\author{Mingyang Han \and Yuhua Pang \and Zhaoyang Dong \and Wenhao
+Zhou}
+\date{December 7, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This project aims to detect fraud messages in conversations with a bank
+chatbot. We use the Banking77 dataset from PolyAI, which contains 13,083
+customer messages labeled with 77 intents, together with a message
+stream we simulate from its training split. Our extract, transform, and
+load (ETL) process cleans the text, builds an intent catalog, and stores
+date-partitioned Parquet data for processing in Amazon S3 and Apache
+Spark. We use natural language processing and machine learning to
+classify message intent and investigate text and behavior signals for
+fraud detection. On the held-out Banking77 test split, supervised intent
+models reach 89.06\% accuracy with scikit-learn and 84.45\% with Spark
+MLlib, while retrieval from an embedding vector store reaches 91.53\%
+top-1 accuracy without training and routes 83\% of messages
+automatically at 95.1\% accuracy. On a three-worker Spark cluster, we
+process 50 million simulated messages from one million users.
+Exploratory analysis shows overlapping intent language and distinct
+simulated session patterns. On held-out users of the development stream,
+adding behavior features raises PR-AUC for simulated fraud from 0.111 to
+0.596 with scikit-learn and from 0.102 to 0.535 with Spark MLlib. On the
+cluster, with 5\% of the full stream's users (2.5 million messages),
+Spark raises it from 0.138 to 0.602. The labels come from the simulator,
+not from confirmed bank fraud.
+\end{abstract}
+
+\renewcommand*\contentsname{Table of contents}
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+
+\section{Introduction and Background}\label{sec-introduction}
+
+\subsection{Problem and motivation}\label{problem-and-motivation}
+
+Bank chatbots receive questions about payments, account access,
+transfers, and other services. Similar wording can occur in a routine
+request, a compromised account, or a conversation with a customer
+experiencing a scam. A useful review system therefore needs to consider
+both what a message says and the surrounding activity. A large bank
+handles millions of such messages, and behavior features such as the gap
+since a user's previous message require each user's full history, so the
+workflow has to run on distributed storage and compute rather than a
+single machine. We develop the data and modeling workflow for that task.
+
+\subsection{Research question}\label{research-question}
+
+\textbf{How much does user behavior add to fraud detection beyond
+message text alone?}
+
+We address it through four narrower questions:
+
+\begin{itemize}
+\tightlist
+\item
+  How accurately can message intent be classified, and does a vector
+  store improve on a supervised model (Section~\ref{sec-nlp-retrieval})?
+\item
+  What temporal, session, sequence, and geographic patterns separate
+  simulated fraud from ordinary activity (Section~\ref{sec-eda})?
+\item
+  How much do behavior features raise fraud PR-AUC over text alone, and
+  does the gain hold on a larger sample processed by the Spark cluster
+  (Section~\ref{sec-ml-spark})?
+\item
+  Does the course's expanded synthetic Banking77 data improve intent
+  classification on real customer wording (Section~\ref{sec-results})?
+\end{itemize}
+
+\subsection{Background and label
+definitions}\label{background-and-label-definitions}
+
+The source is
+\href{https://huggingface.co/datasets/PolyAI/banking77}{PolyAI's
+Banking77 dataset} {[}1{]}, used here following the
+\href{https://jjacobs.me/dsan6000/final-project/}{course final-project
+framework} {[}2{]}. Banking77 is an intent-classification dataset, not a
+collection of verified fraud cases. We distinguish three labels
+throughout the report:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Intent:} the customer request category supplied by Banking77.
+\item
+  \textbf{Assigned risk and fraud type:} our intent-level taxonomy for
+  organizing review queues.
+\item
+  \textbf{Simulated fraud:} the message-level \texttt{is\_fraud} flag
+  assigned by the stream generator.
+\end{itemize}
+
+An intent such as an unrecognized card payment can be relevant to fraud
+review without proving that its author is committing fraud.
+
+\section{Data Sources and Pipeline}\label{sec-data}
+
+\subsection{Banking77 source data}\label{banking77-source-data}
+
+Banking77 contains 13,083 English customer messages, 10,003 for training
+and 3,080 for testing, across 77 intents. Each row has only text and an
+intent label; there are no users, times, locations, or fraud outcomes.
+The preparation script (\texttt{src/data/prepare\_banking77.py}) checks
+the columns and split sizes, cleans whitespace, and writes
+\texttt{banking77\_clean.parquet}. It also builds
+\texttt{dim\_intent.parquet}, which places the 77 intents in 11 journey
+stages and marks 22 as fraud-relevant. We use these sentences to train
+and test the intent models and the vector store, and as the wording
+source for the simulator.
+
+\subsection{Simulated message stream}\label{simulated-message-stream}
+
+Our generator (\texttt{src/data/simulate\_stream.py}, seed 7) samples
+sentences from the training split and adds users, sessions, timestamps,
+cities, and five fraud patterns: account takeover, money mule, card
+testing, location anomaly, and night activity. Eight percent of users
+have a fraud persona, but only their fraud bursts carry the
+\texttt{is\_fraud} flag. Messages are stored as Parquet partitioned by
+date.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1765}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2353}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2353}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1765}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1765}}@{}}
+\caption{Simulated stream profiles.}\label{tbl-profiles}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Profile
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Users
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Date window
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Use
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Profile
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Users
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Date window
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Use
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Development & 500,000 & 10,000 & October 2026 & Stream EDA and local
+fraud models \\
+Full & 50,000,000 & 1,000,000 & November 2025--October 2026 & S3
+storage, Spark compaction and stream EDA, and cluster fraud models on a
+5\% user sample \\
+\end{longtable}
+
+The full stream is generated on the EC2 master node and uploaded with
+\texttt{aws\ s3\ sync} to
+\texttt{s3a://dsan6000-banking77-mh/banking77/}, so it never passes
+through a laptop.
+
+\subsection{Course expanded Banking77
+data}\label{course-expanded-banking77-data}
+
+The course released 1,175,670 intent-labeled messages, most of them
+synthetic requests wrapped in template phrases such as ``I have a
+question.'' The file has no users, times, or fraud labels, so we use it
+only to train the Spark intent classifier. We exclude the 3,076 original
+test rows and remove 22,718 synthetic rows that contain one of six test
+sentences verbatim, leaving 1,149,876 training messages.
+
+\section{System Architecture}\label{sec-architecture}
+
+\subsection{End-to-end architecture}\label{end-to-end-architecture}
+
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=6.5in,height=3.53in]{index_files/figure-latex/mermaid-figure-1.png}
+
+}
+
+\caption{\label{fig-architecture}End-to-end architecture. Blue boxes are
+the S3 data lake and Spark cluster that process the 50-million-message
+stream; orange boxes are the intent and fraud models.}
+
+\end{figure}%
+
+\textsubscript{Source:
+\href{https://MingyangHan-1021.github.io/DSAN6000-Project/index.qmd.html}{Article
+Notebook}}
+
+Figure~\ref{fig-architecture} shows how the stages connect. The cluster
+runs cover the stream analytics and the fraud models on a 5\% user
+sample of the full stream. Intent classification and retrieval run
+locally on Banking77, which fits on one machine.
+
+\subsection{Cluster configuration}\label{cluster-configuration}
+
+The cluster runs on four EC2 t3.large instances, each with 2 vCPUs and
+7.6 GB of RAM: one master and three workers in a standalone Spark 4.3.0
+cluster {[}3{]}, with six worker cores in total. Spark reads and writes
+S3 through the Hadoop AWS package (\texttt{s3a://}). The analytics
+notebook uses 48 SQL shuffle partitions, 4 GB of executor memory, and 2
+GB of driver memory. The fraud-model run uses 5 GB for both, because the
+driver collects the validation and test scores to choose the cutoff.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{spark/screenshots/executors.png}}
+
+}
+
+\caption{\label{fig-executors}Saved Spark executor view from the cluster
+run.}
+
+\end{figure}%
+
+\subsection{Running Spark on the full stream}\label{sec-spark-run}
+
+We generated the full stream directly on the EC2 master node, so the
+data never passed through a laptop. Generation took about 60 minutes on
+one core, and we uploaded the 18,250 files (2.74 GB) with
+\texttt{aws\ s3\ sync} to our public bucket
+\texttt{s3a://dsan6000-banking77-mh/banking77/} in about 3 minutes. Each
+node has 7.6 GB of RAM, so we do not process the stream in memory on a
+single machine. We ran the same notebook code that produced the
+development-stream EDA on the cluster, changing only the Spark master
+address and the data path. An assertion checks that compaction preserves
+the 50-million-row count, and we collect only small aggregate tables
+into pandas for reporting.
+
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{spark/screenshots/master_ui_running.png}
+
+}
+
+\caption{\label{fig-master-ui}Spark master UI during the full-stream
+run: three workers and six cores in use.}
+
+\end{figure}%
+
+The simulator writes one small file per chunk per day. Counting the raw
+stream required 589 tasks. After we rewrote it to one file per day, the
+same count used 22 tasks, and the stored size fell from 2.74 GB to 1.27
+GB because larger Parquet files compress better
+(Figure~\ref{fig-compaction}).
+
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=0.95\linewidth,height=\textheight,keepaspectratio]{spark/screenshots/jobs_compacted_count.png}
+
+}
+
+\caption{\label{fig-compaction}Spark jobs before and after compaction:
+589 tasks for the raw count, 22 tasks for the compacted count.}
+
+\end{figure}%
+
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=0.95\linewidth,height=\textheight,keepaspectratio]{spark/screenshots/stages_compaction.png}
+
+}
+
+\caption{\label{fig-compaction-stages}Stages of the compaction job: 3.8
+GiB shuffled across the workers and 1.27 GB written back to S3 as one
+file per day.}
+
+\end{figure}%
+
+The per-user window function was the most demanding step. Its physical
+plan reads only the six required columns from S3, skipping the text
+column, and inserts an \texttt{Exchange\ hashpartitioning(user\_id)}
+before sorting each user's messages by time; the shuffle moved 777 MiB
+across the workers (Figure~\ref{fig-window}). Over the whole run the
+three workers completed 1,403 tasks with no failures, split almost
+evenly (Figure~\ref{fig-executors}).
+
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=0.95\linewidth,height=\textheight,keepaspectratio]{spark/screenshots/stages_window_function.png}
+
+}
+
+\caption{\label{fig-window}Stages of the window function: 777 MiB of
+shuffle write and read, grouping each user's messages on one executor.}
+
+\end{figure}%
+
+\subsection{Practical issues}\label{sec-spark-issues}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{S3 commits.} After every task finished, writing the compacted
+  files took several more minutes, because S3 has no atomic rename and
+  the committer copies each file into place.
+\item
+  \textbf{Environment.} The EC2 image had no \texttt{pip}, the notebook
+  editor did not detect our virtual environment until we registered it
+  as a Jupyter kernel, and PySpark 4.3 required us to pin
+  \texttt{pandas\textless{}3}.
+\item
+  \textbf{Session limits.} AWS Academy stops instances after four hours,
+  so we ran generation in the background and pushed the output to S3 as
+  soon as it finished.
+\item
+  \textbf{Simulator issues found at scale.} The full-stream run revealed
+  that location-anomaly users had about half the usual background
+  volume, and the Spark intent predictions revealed that three intents
+  were five times more common than the rest. We fixed both in the
+  simulator and regenerated the full stream (2.91 GB). The timings in
+  Section~\ref{sec-results} come from the earlier run; they measure
+  processing cost, not content.
+\end{itemize}
+
+\subsection{Reproducibility}\label{reproducibility}
+
+The manuscript has execution disabled, so rendering does not launch
+simulation or Spark jobs. Every number comes from a saved file in the
+repository.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\caption{Where the code and saved results for each part
+live.}\label{tbl-repro}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Part
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Code
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Saved results
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Part
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Code
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Saved results
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Data preparation and simulation & \texttt{src/data/}, \texttt{config/} &
+\texttt{data/processed/} \\
+Stream EDA & \texttt{eda/eda\_A.ipynb} to \texttt{eda/eda\_D.ipynb} &
+\texttt{eda/output/}, \texttt{figures/} \\
+Spark cluster analytics & \texttt{spark/spark\_cluster.ipynb} &
+\texttt{spark/output/}, \texttt{spark/screenshots/} \\
+Intent models & \texttt{spark/intent\_classifier.ipynb},
+\texttt{spark/intent\_classifier\_expanded.ipynb} &
+\texttt{spark/output/} \\
+Vector store & \texttt{src/nlp/} & \texttt{nlp/output/} \\
+Fraud models & \texttt{src/ml/run.py}, \texttt{spark/ml\_run.py} &
+\texttt{ml/output/spark\_metrics*.json}, \texttt{figures/} \\
+\end{longtable}
+
+\section{Exploratory Data Analysis}\label{sec-eda}
+
+\subsection{Intent structure and semantic
+overlap}\label{intent-structure-and-semantic-overlap}
+
+Part A examines the original 13,083 messages. Assigned risk is
+concentrated in account-access and identity intents: 87.5\% of
+account-access sentences and 74.5\% of identity sentences are assigned
+high risk, while top-up, limits, and foreign exchange contain no
+high-risk intents (Figure~\ref{fig-stage-risk}). These proportions
+describe the chosen taxonomy, not the prevalence of fraud in banking
+conversations.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/A_risk_by_stage.png}}
+
+}
+
+\caption{\label{fig-stage-risk}Assigned risk within each Banking77
+journey stage. Each bar is the share of the stage's sentences at each
+risk level.}
+
+\end{figure}%
+
+The semantic map uses MiniLM sentence embeddings and UMAP {[}4{]}. The
+original embedding space, rather than the two-dimensional plot, supplies
+the nearest-neighbor measurements (Figure~\ref{fig-semantic-map}).
+Identity-related wording remains cohesive across different intents,
+whereas apparent account-takeover cohesion is driven largely by
+neighbors of the same intent. Money-mule wording is the least distinct:
+only about 6\% of its neighbors from other intents share the fraud type,
+so it sits among ordinary transfer language. This helps explain why text
+alone separates simulated fraud poorly (Section~\ref{sec-ml-spark}) and
+cautions against interpreting visual separation as a detector.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/A_umap.png}}
+
+}
+
+\caption{\label{fig-semantic-map}Semantic map of Banking77 messages.
+Left: UMAP of MiniLM embeddings, colored by intent-level fraud type.
+Right: share of the 15 nearest neighbors with the same fraud type, for
+all neighbors and for neighbors from a different intent only.}
+
+\end{figure}%
+
+Median message lengths are 46 characters for low risk, 50 for medium
+risk, and 45 for high risk. Length alone provides little descriptive
+separation (Figure~\ref{fig-length-risk}).
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/A_length_by_risk.png}}
+
+}
+
+\caption{\label{fig-length-risk}Message length by assigned risk level.
+The axis stops at 200 characters; 186 sentences are longer.}
+
+\end{figure}%
+
+\subsection{Text features and intent
+confusion}\label{text-features-and-intent-confusion}
+
+Part B fits a TF-IDF/logistic-regression intent baseline and examines
+its errors. Its held-out accuracy is 89.06\%. Among the 20 most confused
+intent pairs, five are dangerous because they move a message out of a
+fraud queue, such as \texttt{get\_physical\_card} and
+\texttt{pin\_blocked} (Figure~\ref{fig-confusion-pairs}). Of 880 test
+messages with fraud-relevant intents, 56 (6.4\%, 95\% CI 4.9\%--8.2\%)
+are routed to ordinary servicing intents. Leakage is highest for
+virtual-card abuse (12.5\%) and card compromise (8.1\%) and lowest for
+identity checks (0.8\%). This is taxonomy-based routing error, not a
+count of confirmed fraud cases missed.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/B_confusion_pairs_leakage.png}}
+
+}
+
+\caption{\label{fig-confusion-pairs}Left: the 20 most confused intent
+pairs, red where a fraud queue is lost. Right: where fraud-relevant test
+messages are routed, by fraud type.}
+
+\end{figure}%
+
+A keyword rule built from the training text retrieves 678 of 880
+fraud-relevant test messages, 77.05\% recall with 28.79\% precision, but
+flags 2,355 messages in total (Figure~\ref{fig-keywords}).
+Characteristic words find most risky messages only at the cost of many
+false alerts.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/B_keywords_by_fraud_type.png}}
+
+}
+
+\caption{\label{fig-keywords}Top: terms that mark each fraud type
+against the rest of the training messages (log-odds z-score). Bottom:
+the same terms used as a standalone rule on the test set.}
+
+\end{figure}%
+
+Urgency language behaves differently from what a simple rule would
+assume. Time-pressure words such as ``immediately'' and ``urgent''
+appear in 4\%--6\% of messages at every risk level, while incident words
+such as ``stolen'' and ``someone'' rise from 0.8\% in low-risk to 18.3\%
+in high-risk intents, mostly from card compromise
+(Figure~\ref{fig-urgency}).
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/B_urgency_by_risk.png}}
+
+}
+
+\caption{\label{fig-urgency}Urgency and incident language across
+assigned risk levels and fraud types.}
+
+\end{figure}%
+
+\subsection{Temporal and session
+behavior}\label{temporal-and-session-behavior}
+
+Parts C and D visualize the development stream, and their patterns
+reflect the simulation rules. Card testing contributes 31\% of flagged
+messages, the daily fraud rate varies between about 0.8\% and 2.1\%, and
+about 30\% of messages keep a manual intent label
+(Figure~\ref{fig-stream-overview}).
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/C1_overview.png}}
+
+}
+
+\caption{\label{fig-stream-overview}Overview of the development stream:
+(a) flagged messages by fraud pattern, (b) daily volume and fraud rate,
+(c) share of messages with a manual intent label.}
+
+\end{figure}%
+
+Ordinary activity follows a daytime schedule, while fraud messages are
+spread less evenly across hours and weekdays
+(Figure~\ref{fig-hour-weekday}). The overnight peak between 00:00 and
+05:00 comes almost entirely from the night-activity pattern; money-mule
+activity concentrates around midday (Figure~\ref{fig-hourly-pattern}).
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/C2_hour_weekday.png}}
+
+}
+
+\caption{\label{fig-hour-weekday}Development-stream activity by hour and
+weekday, as a share of each group's messages per average day. The dashed
+box marks 00:00--05:00.}
+
+\end{figure}%
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/C2b_hourly_by_pattern.png}}
+
+}
+
+\caption{\label{fig-hourly-pattern}Hourly activity profile by simulated
+fraud pattern.}
+
+\end{figure}%
+
+Ordinary sessions typically contain three messages and last about six
+minutes. Card-testing sessions have a median of eleven messages over
+about seventeen minutes, and money-mule sessions span hours
+(Figure~\ref{fig-sessions}). These are descriptive contrasts rather than
+measured predictive performance.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/C4_sessions.png}}
+
+}
+
+\caption{\label{fig-sessions}Session size against duration (left) and
+session size by group (right) in the development stream.}
+
+\end{figure}%
+
+The full-stream Spark analysis supports similar comparisons. Its median
+within-session message gap is 115 seconds for ordinary messages, 64
+seconds for card testing, and 143 seconds for account takeover. In the
+development stream, money mule is the slowest pattern, with a median gap
+of about 14 minutes. Message speed therefore separates some patterns but
+not account takeover, which overlaps with ordinary sessions
+(Figure~\ref{fig-message-gaps}).
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/C3_message_gaps.png}}
+
+}
+
+\caption{\label{fig-message-gaps}Time between consecutive messages
+within a session in the development stream: distribution on a log scale
+(left) and median with the 10th to 90th percentile range (right). The
+full-stream medians in the text follow the same ordering.}
+
+\end{figure}%
+
+\subsection{Intent sequences and
+geography}\label{intent-sequences-and-geography}
+
+Part D examines adjacent intent transitions within sessions, distance
+from the user's simulated home city, and intent co-occurrence. Ordinary
+sessions almost always stay within one topic, while account-takeover
+sessions move from account access to transfers and money-mule sessions
+move from receiving money to transfers (Figure~\ref{fig-sequences}). For
+this descriptive analysis, missing intent labels are recovered by
+looking up the message text in the source catalog; this is not a test of
+model accuracy on unseen wording.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/D1_intent_sequence_sankey.png}}
+
+}
+
+\caption{\label{fig-sequences}Adjacent topic transitions within
+development-stream sessions, by group.}
+
+\end{figure}%
+
+Only 3.0\% of ordinary messages are sent away from home, against 100\%
+for location-anomaly bursts. When a message is sent away from home,
+however, the distance looks the same for both groups, mostly between
+1,000 and 4,500 km (Figure~\ref{fig-distance}). A distant city is a
+clue, not proof of fraud.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/D2_distance_from_home.png}}
+
+}
+
+\caption{\label{fig-distance}Share of messages sent away from the home
+city (left) and distance from home for those messages (right).}
+
+\end{figure}%
+
+In flagged sessions, account-takeover intents such as
+\texttt{change\_pin} and \texttt{edit\_personal\_details} appear
+together with money-mule intents such as \texttt{receiving\_money} and
+\texttt{beneficiary\_not\_allowed}, linking access changes to outgoing
+money (Figure~\ref{fig-cooccurrence}).
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/D3_intent_cooccurrence_network.png}}
+
+}
+
+\caption{\label{fig-cooccurrence}Intent co-occurrence within flagged
+development-stream sessions. Line thickness is the number of sessions;
+node color is the intent's fraud type.}
+
+\end{figure}%
+
+\subsection{Implications for modeling}\label{implications-for-modeling}
+
+The analyses motivate combining text with session size, duration, recent
+message gaps, intent transitions, and location history. They also reveal
+shortcuts a model might exploit. The first full-stream run showed that
+location-anomaly users averaged about 23 messages while normal users
+averaged about 50, because one simulator setting had not been updated.
+We corrected it, so every persona now averages 48 to 55 messages, and
+regenerated the full stream. These features still require evaluation on
+held-out users or time periods before they can support detection claims.
+
+\section{Natural Language Processing}\label{sec-nlp}
+
+\subsection{Text preparation and
+TF-IDF}\label{text-preparation-and-tf-idf}
+
+The scikit-learn baseline uses unigram/bigram TF-IDF with sublinear term
+frequency, Unicode accent stripping, and a minimum document frequency of
+two. The vectorizer is fitted on the original training split and
+transforms the held-out test split.
+
+The Spark pipeline lowercases and tokenizes text, constructs bigrams,
+fits separate unigram and bigram count vocabularies with minimum
+document frequency two, applies IDF weights, and assembles the vectors.
+Its feature construction and regularization settings differ from the
+scikit-learn pipeline; the reported scores are separate baseline results
+rather than an isolated comparison of execution engines.
+
+\subsection{Sentence embeddings and semantic
+analysis}\label{sentence-embeddings-and-semantic-analysis}
+
+Part A uses
+\href{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}{\texttt{all-MiniLM-L6-v2}}
+{[}5{]} to represent each message as a normalized 384-dimensional
+vector. Fifteen cosine nearest neighbors characterize semantic overlap,
+including an analysis excluding neighbors with the same intent. UMAP
+{[}4{]} uses cosine distance, fifteen neighbors, minimum distance 0.1,
+and random seed 7 for visualization. These embeddings support EDA; they
+have not been evaluated as features in the planned fraud comparison.
+
+\subsection{Intent matching with a vector
+store}\label{sec-nlp-retrieval}
+
+Every message is embedded with \texttt{all-MiniLM-L6-v2} into a
+normalized 384-dimensional vector and stored in a persistent Chroma
+collection using cosine distance. The collection holds the 10,003
+training sentences only. The 3,080 test sentences are never indexed; we
+query them as if they had arrived without a label and take the ten
+nearest neighbors, summing cosine similarity per intent to rank the
+candidates.
+
+Retrieval needs no training and reaches 91.5\% top-1 and 97.4\% top-3
+accuracy on the held-out split, against 89.1\% for the supervised TF-IDF
+baseline. Because every answer carries a similarity score, the store can
+also abstain. At a 0.83 cosine cutoff, 83\% of the test messages are
+routed automatically at 95.1\% accuracy and the remaining 17\% go to a
+person (Figure~\ref{fig-retrieval-coverage}). The weakest intents are
+the transfer language that Part B also found difficult:
+\texttt{pending\_transfer} (67.5\%) and \texttt{declined\_transfer}
+(70.0\%).
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/N1_retrieval_coverage.png}}
+
+}
+
+\caption{\label{fig-retrieval-coverage}Retrieval accuracy against the
+share of messages routed automatically. The dashed line is the
+supervised TF-IDF baseline; the dotted line marks 95\% accuracy.}
+
+\end{figure}%
+
+New wording is where retrieval helps most
+(Figure~\ref{fig-new-phrasings}). The vignette's ``Zimbabwe gold'' case
+is a currency that never appears in Banking77, yet the nearest intents
+are \texttt{exchange\_via\_app} (0.62) and
+\texttt{fiat\_currency\_support}, that is, the foreign exchange queue,
+without sharing a keyword with the catalog. Off-topic text scores much
+lower: a weather question peaks at 0.29, so a similarity cutoff
+separates a new phrasing of a known intent from text that is not a
+banking question at all. When the course's synthetic messages are
+released, only the collection needs re-embedding; the rest of the
+pipeline is unchanged.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/N2_new_phrasings.png}}
+
+}
+
+\caption{\label{fig-new-phrasings}New wording that does not appear in
+Banking77, with the nearest intents returned by the vector store. The
+similarity column is the cosine score of the closest neighbor.}
+
+\end{figure}%
+
+Two limits follow from the design. A similarity score is a ranking
+signal, not a calibrated probability of correctness, so the 0.83 cutoff
+has to be re-checked on any new data. And retrieval can only return an
+intent that already exists in the collection: a genuinely new intent
+will be mapped to its nearest neighbor, however poor the match, which is
+why the abstain path matters as much as the ranking.
+
+\section{Machine Learning}\label{sec-ml}
+
+\subsection{Tasks and evaluation
+design}\label{tasks-and-evaluation-design}
+
+The supervised task we completed predicts one of 77 intents, using the
+original 10,003/3,080 train/test split. The proposed fraud task predicts
+simulated \texttt{is\_fraud} instead. Intent accuracy tells us nothing
+about fraud precision or recall. We split by user, so all of a user's
+messages, and so all of their sessions, land on one side of the split.
+This does not stop the same Banking77 sentence from appearing for a
+training user and a test user. Scoring the simulated stream shows how
+the pipeline would run in practice. It is not an independent test of
+generalization.
+
+\subsection{Intent classifiers}\label{intent-classifiers}
+
+The scikit-learn model is logistic regression with \texttt{C=10}, at
+most 2,000 iterations, and random state 42. The Spark MLlib model is
+multinomial logistic regression with \texttt{regParam=0.01}, no
+elastic-net mixing, and at most 100 iterations. We save the Spark model
+and reload it before scoring unlabeled messages. Each prediction
+includes the assigned intent, its taxonomy risk, and a confidence, which
+is the highest class probability. Messages with confidence below 0.5 get
+a review flag. The flag sends an intent prediction to a person for
+review. It is not a fraud probability, a fraud risk score, or a
+fraud-detection threshold.
+
+The saved notebook sets \texttt{ON\_CLUSTER=False}, so Spark runs in
+local mode. The model is still fit with Spark MLlib. It trains on the
+original Banking77 training split, not on the manually labeled part of
+the stream. After training, we split the stream into labeled and
+unlabeled tables for scoring.
+
+\subsection{Text-only and text-plus-behavior fraud
+models}\label{text-only-and-text-plus-behavior-fraud-models}
+
+The fraud target is simulated \texttt{is\_fraud}. It is not the intent
+id and not \texttt{dim\_intent.risk\_level}. We split users with seed 7
+before fitting any vectorizer or scaler: 6,400 users for fitting, 1,600
+for validation, and 2,000 for testing. On the development stream these
+groups hold 319,511, 80,478, and 100,011 messages. The test users have
+1,264 fraud messages (1.26\%). We do not shuffle messages across the
+split, because that would leak messages from one session into both
+sides.
+
+Both models use TF-IDF features on words and bigrams. The second model
+adds fields that are known when a message arrives: seconds since the
+previous message, a first-message flag, the number of messages so far in
+the session, minutes since the session started, the hour, a late-night
+flag (00:00--05:00), and distance from the simulated home.
+\texttt{fraud\_pattern}, \texttt{persona}, and
+\texttt{n\_fraud\_messages} are not used as features. We set
+\texttt{class\_weight="balanced"} because only about 1.3\% of messages
+are fraud. For each model we pick the cutoff that gives the best F1 on
+the validation users. We never use the test users to choose it. The
+value 0.979 is that cutoff. It is not a calibrated probability of fraud.
+
+The numbers below come from the local scikit-learn prototype
+(\texttt{src/ml/run.py}). \texttt{spark/ml\_run.py} contains a matching
+Spark MLlib version. It uses tokenization, term-frequency features, IDF
+weighting, scaling of the behavior features, and logistic regression. It
+uses the same user split and also picks the cutoff on validation users,
+but its text features differ from the scikit-learn vectorizer.
+
+\begin{longtable}[]{@{}lrrrrr@{}}
+\toprule\noalign{}
+Model & Precision & Recall & F1 & PR-AUC & Threshold \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Text only & 0.134 & 0.381 & 0.199 & 0.111 & 0.888 \\
+Text + behavior & 0.663 & 0.491 & 0.564 & 0.596 & 0.979 \\
+\end{longtable}
+
+PR-AUC does not depend on the cutoff. On the same test users, adding
+behavior raises it from 0.111 to 0.596 (Figure~\ref{fig-fraud-pr}). At
+the F1 cutoff, the text-plus-behavior model flags 935 messages: 620 true
+positives and 315 false positives. It misses 644 fraud messages.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/M1_fraud_pr_curves.png}}
+
+}
+
+\caption{\label{fig-fraud-pr}Precision-recall curves for the two fraud
+models on the held-out test users. Dots mark the cutoff chosen on the
+validation users; the dotted line is the fraud rate.}
+
+\end{figure}%
+
+For the text-plus-behavior model, each cutoff below is either fixed in
+advance or chosen on the validation users, and then scored on the test
+users.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1304}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Rule
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Threshold
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Precision
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Recall
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+F1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Messages flagged
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Maximum validation F1 & 0.979 & 0.663 & 0.491 & 0.564 & 935 \\
+Validation recall at least 70\% & 0.859 & 0.299 & 0.691 & 0.417 &
+2,919 \\
+Validation recall at least 80\% & 0.714 & 0.209 & 0.786 & 0.331 &
+4,748 \\
+Fixed 0.5 & 0.500 & 0.153 & 0.863 & 0.259 & 7,146 \\
+\end{longtable}
+
+The 70\% rule gets 70.2\% recall on validation and 69.1\% on test, and
+the test set played no part in choosing it. Moving from the F1 cutoff to
+this high-recall cutoff catches 253 more simulated fraud messages. It
+also adds 1,731 false positives, so the review queue grows from 935 to
+2,919 messages. On the validation precision-recall curve, the best
+precision at recall of 0.70 or higher is 0.303. No cutoff keeps
+precision near 0.66 while reaching recall near 0.70. We keep the F1
+cutoff as the baseline and offer 0.859 as the high-recall option.
+
+The per-pattern recall below uses the same numeric cutoff, 0.5, for both
+models. The two models have different score distributions, so this table
+does not compare them at the same false-positive rate. It is also not
+the F1 operating point. Behavior raises recall for money mule, location
+anomaly, and night activity. Text alone already catches most card
+testing. Behavior does not help with account takeover, which looks like
+a short daytime session from home.
+
+\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+Pattern & Text only & Text + behavior \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Account takeover & 0.763 & 0.674 \\
+Money mule & 0.860 & 0.978 \\
+Card testing & 0.946 & 0.910 \\
+Location anomaly & 0.715 & 0.821 \\
+Night activity & 0.752 & 0.891 \\
+\end{longtable}
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{figures/M2_recall_by_pattern.png}}
+
+}
+
+\caption{\label{fig-fraud-patterns}Recall within each simulated fraud
+pattern at the validation F1 cutoff (left) and at a fixed 0.5 cutoff
+(right).}
+
+\end{figure}%
+
+The F1 cutoff tells a sharper story than the fixed 0.5 table
+(Figure~\ref{fig-fraud-patterns}). At its own cutoff the
+text-plus-behavior model catches only 3\% of account-takeover messages,
+against 23\% for text alone, while at 0.5 the same model still catches
+67\%. Most of the gap is a threshold effect: the behavior model's best
+F1 sits at a much higher score, and account takeover is the pattern
+whose scores sit lowest. Behavior still helps money mule, location
+anomaly and night activity at both cutoffs, so the trade-off is real but
+it is not a uniform gain.
+
+\subsection{Spark MLlib runs}\label{sec-ml-spark}
+
+We ran the Spark version on the same development stream and the same
+user split, then on the cluster against the full stream in S3, keeping
+5\% of users chosen by a hash of \texttt{user\_id}. Both Spark runs use
+regularization matched to the scikit-learn default (\texttt{regParam} =
+3×10⁻⁶, 1,000 iterations, no internal standardization).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}@{}}
+\caption{Fraud PR-AUC on held-out users across the three
+runs.}\label{tbl-fraud-spark}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Run
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Users
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Text only PR-AUC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Text + behavior PR-AUC
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Run
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Users
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Text only PR-AUC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Text + behavior PR-AUC
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+scikit-learn, development stream & 10,000 & 500,000 & 0.111 & 0.596 \\
+Spark local, development stream & 10,000 & 500,000 & 0.102 & 0.535 \\
+Spark cluster, 5\% of full stream & 49,725 & 2,484,064 & 0.138 &
+0.602 \\
+\end{longtable}
+
+On the development stream, Spark reproduces the main result, a roughly
+fivefold gain from behavior features (Table~\ref{tbl-fraud-spark}). The
+remaining gap to scikit-learn comes from the text features: the
+scikit-learn vectorizer uses a higher minimum document frequency,
+sublinear term frequency, and L2 row normalization. With the script's
+original settings (\texttt{regParam} = 0.01, 100 iterations, internal
+standardization), the text-plus-behavior PR-AUC drops to 0.458. With the
+script's original settings (\texttt{regParam} = 0.01, 100 iterations,
+internal standardization), the text-plus-behavior PR-AUC drops to 0.458.
+Most of that loss comes from the regularization, which is about 3,000
+times stronger than the scikit-learn default: matching it alone raises
+the PR-AUC to 0.507.
+
+The cluster run reads the stream, builds the behavior features, and fits
+both models in 44 minutes on three workers. On its 9,945 held-out users,
+at the validation F1 cutoff (0.991), the text-plus-behavior model flags
+4,750 of 496,802 test messages with 0.656 precision and 0.481 recall.
+The pattern-level trade-off also holds at this scale: at the F1 cutoff,
+behavior raises recall for money mule (0.54 to 0.81) and night activity
+(0.19 to 0.72) but lowers it for account takeover (0.20 to 0.01) and
+card testing (0.74 to 0.38).
+
+\section{Results}\label{sec-results}
+
+\subsection{Intent classification}\label{intent-classification}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}@{}}
+\caption{Intent classification on the held-out Banking77 test
+split.}\label{tbl-intent-results}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Training messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Test messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Accuracy
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Weighted F1
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Training messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Test messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Accuracy
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Weighted F1
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+scikit-learn TF-IDF + logistic regression & 10,003 & 3,080 & 89.06\% &
+89.08\% \\
+Spark MLlib TF-IDF + logistic regression & 10,003 & 3,080 & 84.45\% &
+84.49\% \\
+Spark MLlib, course expanded data & 1,149,876 & 3,076 & 73.34\% &
+73.47\% \\
+MiniLM embeddings + Chroma retrieval (top-1) & 10,003 & 3,080 & 91.53\%
+& --- \\
+\end{longtable}
+
+Source: \texttt{eda/output/b1\_metrics.json},
+\texttt{spark/output/intent\_test\_metrics.csv},
+\texttt{spark/output/intent\_expanded\_metrics.csv}, and
+\texttt{nlp/output/retrieval\_metrics.json}. The Spark result
+additionally reports 85.17\% weighted precision and 84.45\% weighted
+recall. Differences in pipeline settings prevent attributing the score
+gap to distributed processing alone. Retrieval needs no training; its
+top-3 accuracy is 97.40\%, and with a 0.83 similarity cutoff it routes
+83\% of messages automatically at 95.1\% accuracy
+(Section~\ref{sec-nlp-retrieval}).
+
+Training the same Spark pipeline on the course's expanded Banking77 data
+lowered accuracy on the original test sentences from 84.40\% to 73.34\%.
+The 84.40\% baseline is the same pipeline retrained in that run on the
+file's 9,993 original training sentences. Before training we excluded
+the 3,076 original test rows and removed 22,718 synthetic rows that
+embedded one of six test sentences verbatim. The synthetic messages wrap
+a short request in template phrases such as ``I have a question'' and
+``How can I get this resolved?'', while the test sentences are short and
+direct. The two models each fit their own style: on a 1\% sample of the
+synthetic rows, the original-data model reaches 57.8\%, and the expanded
+model, which saw those rows in training, reaches 100\%. Fitting on 1.15
+million messages took 29 minutes in local Spark against 48 seconds for
+10,000, so the larger set adds cost without improving accuracy on real
+customer wording.
+
+\subsection{Unlabeled stream scoring}\label{unlabeled-stream-scoring}
+
+The saved local Spark run scores 350,036 unlabeled development-stream
+messages. Mean reported confidence is 0.938; 0.90\% of predictions fall
+below the review threshold, and 9.97\% receive an intent assigned medium
+or high risk. These are prediction summaries, not fraud prevalence
+estimates or held-out accuracy. The recorded training time is 49.1
+seconds and scoring/write time is 9.3 seconds.
+
+Source: \texttt{spark/output/intent\_scoring\_summary.csv} and
+\texttt{spark/output/intent\_timings.csv}.
+
+\subsection{Contribution of behavior to fraud
+detection}\label{contribution-of-behavior-to-fraud-detection}
+
+Behavior features raise held-out PR-AUC in all three fraud runs: from
+0.111 to 0.596 in scikit-learn and from 0.102 to 0.535 in local Spark on
+the development stream, and from 0.138 to 0.602 on the cluster with 5\%
+of the full stream's users (Table~\ref{tbl-fraud-spark}). Each run uses
+the user split and the validation F1 cutoff described in
+Section~\ref{sec-ml-spark}. The cluster run took 2,623 seconds in total,
+of which 1,170 seconds fit the text-only model and 1,000 seconds the
+text-plus-behavior model. All three runs recover simulated
+\texttt{is\_fraud}; they are not evidence about confirmed bank fraud.
+The session table in Section~\ref{sec-results-sessions} shows why
+behavior helps: some simulated bursts are shorter, denser, or longer
+than ordinary sessions.
+
+\subsection{Full-stream distributed
+processing}\label{full-stream-distributed-processing}
+
+The saved S3/Spark run processes 50 million messages, one million users,
+and 14,709,922 sessions across 365 days. Manual intent coverage is 30\%,
+and the rounded simulated fraud-message rate is 1.29\%.
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{Recorded times for the full-stream analytics
+run.}\label{tbl-timings}\tabularnewline
+\toprule\noalign{}
+Operation & Recorded time (seconds) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Operation & Recorded time (seconds) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Count raw stream & 319.8 \\
+Compact daily files and rewrite user data & 560.9 \\
+Count compacted stream & 10.0 \\
+Full-stream overview & 32.7 \\
+Daily aggregation & 13.0 \\
+Message-gap quantiles using windows & 52.1 \\
+Write session table & 74.5 \\
+Summarize session table & 12.5 \\
+\end{longtable}
+
+Source: \texttt{spark/output/timings.csv}, \texttt{run\_summary.csv},
+and \texttt{C1\_overview.csv}. Compaction reduces file count from 18,250
+to 365 while preserving row count. The recorded counts differ by a
+factor of about 32, but caching, metadata access, and run order are not
+controlled, so this is not a general speedup benchmark. This run used
+the simulator settings from before the corrections described in
+Section~\ref{sec-spark-issues}. The timings measure processing cost and
+do not depend on those settings; the counts and session summaries
+describe the earlier stream and were not recomputed on the regenerated
+one.
+
+\subsection{Full-stream session summaries}\label{sec-results-sessions}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2667}}@{}}
+\caption{Session size and duration by group in the earlier full-stream
+run.}\label{tbl-sessions}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Message/session group
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sessions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median duration (minutes)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Message/session group
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sessions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median messages
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median duration (minutes)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Ordinary & 14,629,922 & 3 & 6.0 \\
+Account takeover & 19,927 & 6 & 16.7 \\
+Money mule & 16,116 & 9 & 180.4 \\
+Card testing & 16,127 & 11 & 16.4 \\
+Location anomaly & 15,962 & 5 & 34.7 \\
+Night activity & 11,868 & 9 & 95.9 \\
+\end{longtable}
+
+Source: \texttt{spark/output/C4\_session\_summary.csv}. These groups
+describe ordinary sessions and flagged bursts, rather than assigning
+every session from a fraud persona to fraud. These figures come from the
+same earlier cluster run.
+
+\subsection{Scope of performance
+evidence}\label{scope-of-performance-evidence}
+
+The repository demonstrates full-scale distributed analytics, cluster
+training of the fraud models on a 5\% user sample, and local
+intent-model runs. It does not provide controlled scaling experiments,
+fraud models trained on all one million users, full-stream cluster
+intent inference, or a measured single-machine memory failure.
+
+\section{Discussion and Conclusion}\label{sec-discussion}
+
+\subsection{What the current results
+establish}\label{what-the-current-results-establish}
+
+Text models classify Banking77 intent with useful held-out accuracy, and
+retrieval over sentence embeddings does better without any training:
+91.5\% top-1 against 89.1\% for supervised TF-IDF. Because each match
+carries a similarity score, the vector store can also abstain and hand
+uncertain messages to a person. More training data does not help by
+itself: the course's 1.15 million synthetic messages lowered Spark
+accuracy on the original test sentences from 84.40\% to 73.34\%, because
+their wording differs from real customer messages. The routing and
+keyword analyses identify overlap between ordinary and fraud-relevant
+wording. Spark processes the larger simulated stream and extracts
+compact behavioral summaries. On held-out users of the development
+stream, arrival-time behavior raises PR-AUC for simulated
+\texttt{is\_fraud} from 0.111 to 0.596 in scikit-learn and from 0.102 to
+0.535 in Spark MLlib. On the cluster, with 5\% of the full stream's
+users, it rises from 0.138 to 0.602, so the result holds at five times
+the development scale. The lift copies the simulator. It does not
+measure confirmed bank fraud.
+
+\subsection{Limitations and validity}\label{limitations-and-validity}
+
+Fraud labels are assigned by generator rules. Learning those rules
+successfully would not demonstrate performance on real bank fraud. User
+histories, cities, and times are synthetic; city-center distances are
+not verified impossible travel. Repeated source sentences limit
+linguistic diversity. The user split blocks session leakage, but a
+sentence shown to a training user can still appear for a test user.
+Taxonomy-assigned risk differs from simulated message-level fraud, and
+false-alert rates measured against one definition should not be
+described using the other.
+
+Simulator settings can also create artificial shortcuts. The first
+full-stream run exposed one, a lower message volume for location-anomaly
+users, which we corrected before regenerating the stream; the
+full-stream analytics in Section~\ref{sec-results} still describe the
+earlier stream, while the cluster fraud run uses the regenerated one on
+a 5\% user sample. The development EDA and full-scale analytics also
+cover different date windows and populations; their numbers should not
+be mixed. Probability confidence is not calibrated, and the review
+threshold has not been validated against review capacity or monetary
+costs. The same holds for the 0.83 retrieval cutoff, which was chosen on
+Banking77 and must be re-checked on new data. Retrieval can only return
+intents already in the collection, so a genuinely new intent is mapped
+to its nearest neighbor.
+
+\subsection{Future work}\label{future-work}
+
+Three steps would extend the current results. First, we will train the
+fraud models on all one million users instead of a 5\% sample. The 5\%
+run took 44 minutes on three workers, so the full stream needs a larger
+cluster or fewer training iterations. Second, we will score the full
+stream's unlabeled messages with the Spark intent classifier trained on
+the original Banking77 sentences, since the expanded synthetic data
+lowered accuracy on real customer wording. Third, we will align the
+Spark text features with the scikit-learn vectorizer (minimum document
+frequency, sublinear term frequency, and L2 normalization) to close the
+remaining PR-AUC gap. None of these steps turns taxonomy risk or
+simulated \texttt{is\_fraud} into confirmed bank fraud.
+
+\subsection{Conclusion}\label{conclusion}
+
+The project has implemented data cleaning, a reproducible simulated
+message stream, text and behavioral EDA, intent classifiers, an
+embedding vector store for intent matching, and S3/Spark processing of
+50 million messages. The Spark intent model reaches 84.45\% accuracy on
+the held-out Banking77 test split, and vector-store retrieval reaches
+91.5\% top-1, routing 83\% of messages automatically at 95.1\% accuracy.
+On 2,000 held-out users of the development stream, behavior features
+raise fraud PR-AUC from 0.111 to 0.596 in scikit-learn and from 0.102 to
+0.535 in Spark MLlib. On the cluster, with 9,945 held-out users from a
+5\% sample of the full stream (2.5 million messages), the same
+comparison gives 0.138 and 0.602. These numbers measure.
+
+\section*{References}\label{sec-references}
+\addcontentsline{toc}{section}{References}
+
+\phantomsection\label{refs}
+\begin{CSLReferences}{0}{0}
+\bibitem[\citeproctext]{ref-casanueva2020efficient}
+\CSLLeftMargin{{[}1{]} }%
+\CSLRightInline{I. Casanueva, T. Temčinas, D. Gerz, M. Henderson, and I.
+Vulić, {``Efficient intent detection with dual sentence encoders,''} in
+\emph{Proceedings of the 2nd workshop on natural language processing for
+conversational AI}, 2020. Available:
+\url{https://arxiv.org/abs/2003.04807}}
+
+\bibitem[\citeproctext]{ref-dsan6000final}
+\CSLLeftMargin{{[}2{]} }%
+\CSLRightInline{J. Jacobs, {``Final project: Datasets and timeline.''}
+DSAN 6000: Big Data and Cloud Computing, Georgetown University, 2026.
+Available: \url{https://jjacobs.me/dsan6000/final-project/}}
+
+\bibitem[\citeproctext]{ref-zaharia2016spark}
+\CSLLeftMargin{{[}3{]} }%
+\CSLRightInline{M. Zaharia \emph{et al.}, {``Apache {Spark}: A unified
+engine for big data processing,''} \emph{Communications of the ACM},
+vol. 59, no. 11, pp. 56--65, 2016, doi:
+\href{https://doi.org/10.1145/2934664}{10.1145/2934664}.}
+
+\bibitem[\citeproctext]{ref-mcinnes2018umap}
+\CSLLeftMargin{{[}4{]} }%
+\CSLRightInline{L. McInnes, J. Healy, and J. Melville, {``{UMAP}:
+Uniform manifold approximation and projection for dimension
+reduction.''} 2018. Available: \url{https://arxiv.org/abs/1802.03426}}
+
+\bibitem[\citeproctext]{ref-reimers2019sentencebert}
+\CSLLeftMargin{{[}5{]} }%
+\CSLRightInline{N. Reimers and I. Gurevych, {``Sentence-{BERT}: Sentence
+embeddings using {S}iamese {BERT}-networks,''} in \emph{Proceedings of
+the 2019 conference on empirical methods in natural language
+processing}, 2019. Available: \url{https://arxiv.org/abs/1908.10084}}
+
+\end{CSLReferences}
+
+
+
+
+\end{document}
